@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Editar convite | +Novos da Mesa Club</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#e8dcc4;color:#28231b;font-family:"Avenir Next",system-ui,sans-serif}
+main{width:min(100%,440px);padding:30px;background:#fff8e9;border:1px solid #b8a77f;box-shadow:0 12px 32px #241c1226}
+h1{font:400 36px/1.1 Georgia,serif;margin:0 0 24px}
+form{display:grid;gap:14px} [hidden]{display:none!important}
+label{display:grid;gap:5px;font-size:14px}
+input,button{font:inherit;padding:10px 12px;border:1px solid #8e7852;border-radius:2px}
+input{width:100%;background:#fffcf5}
+button{background:#28231b;color:#fff8e9;cursor:pointer}button:disabled{opacity:.6}
+a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:transparent}
+#navigation{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;margin-bottom:14px}
+#new-invite{grid-column:1/-1;background:transparent;color:#28231b}
+#share{margin:16px 0;display:grid;gap:8px}
+</style>
+<script defer src="/convite-comunidade/config.js"></script>
+<script defer src="/convite-comunidade/admin.js"></script>
+</head>
+<body>
+<main>
+<h1>Editar convite</h1>
+<form id="login">
+<label>E-mail <input name="email" type="email" required autocomplete="username"></label>
+<label>Senha <input name="password" type="password" required autocomplete="current-password"></label>
+<button>Entrar</button>
+</form>
+<nav id="navigation" aria-label="Convites" hidden>
+<button id="previous" type="button" aria-label="Convite anterior">‹</button>
+<span id="position" aria-live="polite"></span>
+<button id="next" type="button" aria-label="Próximo convite">›</button>
+<button id="new-invite" type="button">+ Novo convite</button>
+</nav>
+<form id="editor" hidden>
+<label>Nome de quem convida <input name="inviter" maxlength="65" required></label>
+<label>Link do botão <input name="button_url" type="url" maxlength="2048" placeholder="https://" required></label>
+<button>Salvar alterações</button>
+<button id="sign-out" type="button">Sair</button>
+</form>
+<div id="share" hidden>
+<label>Link deste convite <input id="share-url" type="url" readonly></label>
+<button id="copy-link" type="button">Copiar link</button>
+<a id="open-invite" target="_blank" rel="noopener">Abrir este convite</a>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<a href="/convite-comunidade/">Ver convite</a>
+</main>
+</body>
+</html>
