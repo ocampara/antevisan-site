@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/system-crm/api/google",
+      "destination": "https://antevisan-system.vercel.app/api/google-preview"
+    },
+    {
+      "source": "/system-crm/api/nurture",
+      "destination": "https://antevisan-system.vercel.app/api/preview-nurture"
+    },
+    {
       "source": "/apresentacao-comercial",
       "destination": "https://apresentacao-antevisan-lemon.vercel.app/"
     },
