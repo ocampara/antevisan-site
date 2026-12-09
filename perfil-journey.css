@@ -1,0 +1,66 @@
+/* Primeira dobra: texto e ações juntos, com a cena ao lado no desktop. */
+.hero .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:32px}
+.hero-copy h1{margin:0;max-width:16ch}
+.hero-copy .lead{max-width:46ch;margin:24px 0 0}
+.hero-copy .cta-row{margin-top:24px}
+.hero .scene.pa-journey{width:100%;max-width:480px;min-width:0;margin:0 auto;padding:0}
+.pa-journey #antevisan-scene{display:block;width:100%;aspect-ratio:650/872;border:0;background:#050505}
+
+@media (min-width:901px){
+  .hero .hero-grid{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(24px,3vw,48px)}
+  .hero-copy h1{font-size:clamp(46px,5.15vw,78px)}
+  .hero-copy .lead{margin-top:28px}
+  .hero-copy .cta-row{margin-top:28px}
+  .hero .scene.pa-journey{max-width:none}
+  .pa-journey #antevisan-scene{aspect-ratio:820/872}
+}
+
+@media (max-width:767px){
+  .hero .scene.pa-journey{width:min(480px,calc(100% + 24px));margin-inline:0;justify-self:center}
+  .pa-journey #antevisan-scene{aspect-ratio:585/872}
+  .hero-copy{text-align:center}
+  .hero-copy :is(h1,.lead){margin-inline:auto}
+  .hero-copy h1{font-size:calc(clamp(42px,6vw,86px) + clamp(1px,calc(5vw - 15px),6px))}
+  .hero-copy .cta-row{justify-content:center;max-width:320px;margin-inline:auto}
+  .hero-copy .cta-row a[href="#problema"]{display:none}
+}
+
+/* Mantém os nomes dos planos dentro dos cartões originais em telas estreitas. */
+@media(max-width:380px){.scard .big{font-size:44px}}
+
+/* Supporting note stays separate from the promise and fits on one line. */
+.hero-copy .hero-note{margin:9px 0 0;color:#77736d;font-size:12px;line-height:1.5;white-space:nowrap}
+@media(max-width:767px){
+  .hero-copy .hero-note{margin-inline:-12px;font-size:clamp(8px,2.45vw,11px);letter-spacing:-.014em}
+}
+
+/* Two original deck sequences in reading order, without tabs or extra copy. */
+.interest-chapter [data-reveal-kind="title"] .h2{max-width:24ch;margin:0 auto 26px;text-align:center;text-wrap:balance}
+.interest-chapter + .interest-chapter{
+  margin-block-start:clamp(156px,28vh,280px);
+  margin-block-start:clamp(156px,28svh,280px);
+}
+.interest-reveal[data-scroll-reveal] > *{opacity:var(--interest-progress,0);transform:translateY(calc((1 - var(--interest-progress,0))*28px)) scale(calc(.91 + .09*var(--interest-progress,0)));transform-origin:50% 38%}
+.interest-reveal[data-scroll-reveal][data-reveal-kind=title] > .h2{clip-path:inset(0 0 calc((1 - var(--interest-progress,0))*70%) 0)}
+.interest-reveal[data-scroll-reveal][data-reveal-kind=scene] > .interest-demo{transform:translateY(calc((1 - var(--interest-progress,0))*45px)) scale(calc(.91 + .09*var(--interest-progress,0)));transform-origin:top center}
+@media(prefers-reduced-motion:reduce){.interest-reveal[data-scroll-reveal] > *{opacity:1!important;clip-path:none!important;transform:none!important}}
+.interest-demo{width:100%;margin-inline:auto}
+.interest-demo[data-scene=reels]{max-width:980px}
+.interest-demo[data-scene=stories],.interest-demo[data-scene=scale]{max-width:1200px}
+@media(max-width:640px){
+  .interest-chapter [data-reveal-kind="title"] .h2{max-width:20ch;margin-bottom:19px}
+  .interest-demo{max-width:390px!important}
+}
+
+#perdas{padding-bottom:clamp(156px,25vh,246px);padding-bottom:clamp(156px,25svh,246px)}
+.interest-proof-label{font:500 11px/1.4 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin:0 0 15px}
+
+#desencaixe.sec{padding-bottom:clamp(184px,19vw,280px)}
+
+/* Mobile story playback can be replayed without leaving the current section. */
+.story-replay{display:none}
+@media(max-width:640px) and (prefers-reduced-motion:no-preference){
+  .story-replay{display:flex;align-items:center;gap:7px;min-height:44px;margin:-6px auto 12px;padding:5px 14px;border:0;border-radius:999px;background:none;color:var(--gold-2);font:500 13px var(--f-sans);cursor:pointer}
+  .story-replay span[aria-hidden]{font-size:19px;line-height:1}
+  .story-replay:focus-visible{outline:1px solid var(--gold-2);outline-offset:2px}
+}
