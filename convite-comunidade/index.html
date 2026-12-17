@@ -170,12 +170,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #8e6930;outline-offset:6p
 <script>
 (()=>{
   // Configuração central: confirme os formulários antes de publicar.
-  const config={defaultInviter:'Guilherme Campara',defaultEvent:'quinta',events:{quinta:{url:'https://forms.gle/xovEajXiYRgMP4RJ7',label:'Encontro online · Quinta-feira, às 19h'},terca:{url:'https://forms.gle/wMbVhaqLQeVe4s3u6',label:'Encontro online · Terça-feira'}}};
+  const config={defaultInviter:'Guilherme Campara',defaultEvent:'quinta',events:{quinta:{url:'https://forms.gle/xovEajXiYRgMP4RJ7',label:'Encontro online · Quinta-feira, às 19h'},terca:{url:'https://forms.gle/wMbVhaqLQeVe4s3u6',label:'Encontro online · Terça-feira, às 19h'}}};
   const params=new URLSearchParams(location.search);
   const clean=(s,max)=>String(s||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/\s+/g,' ').slice(0,max);
   const inviter=clean(params.get('de'),65)||config.defaultInviter;
   const recipient=clean(params.get('para'),55);
-  const requested=params.get('encontro');
+  const slug=params.get('convite');
+  // Estas duas cartas são reaproveitadas a cada encontro de terça.
+  const tercaSlugs=new Set(['56ac6f83-929d-4292-8377-b1070146df42','5aaa95be-8680-41de-a72d-4023d750368d']);
+  const requested=tercaSlugs.has((slug||'').toLowerCase())?'terca':params.get('encontro');
   const event=Object.prototype.hasOwnProperty.call(config.events,requested)?config.events[requested]:config.events[config.defaultEvent];
   const el=id=>document.getElementById(id);
   el('inviter').textContent=inviter;
@@ -183,7 +186,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #8e6930;outline-offset:6p
   el('form-link').href=event.url;el('event-label').textContent=event.label;
   const root=el('invitation'),seal=el('seal'),letter=el('letter'),link=el('form-link');
   if (typeof inviteBackend !== 'undefined') {
-    const slug = params.get('convite');
     const hint = el('hint');
     if (slug !== null) {
       seal.disabled = true;
