@@ -1,6 +1,7 @@
 -- Apply first to the existing Antevisan project, after verifying its existing
 -- invite tables, admin policies, UUID resolver and grants; schema-only, no row changes.
 begin;
+set local lock_timeout = '3s';
 alter table public.community_invite_settings
   add column if not exists event_date date,
   add column if not exists event_time time without time zone;
@@ -38,6 +39,9 @@ revoke execute on function public.community_invite_keep_public_slug_v2() from pu
 create trigger community_invite_keep_public_slug_v2
 before update of public_slug on public.community_invite_links
 for each row execute function public.community_invite_keep_public_slug_v2();
+
+grant update (event_date,event_time) on public.community_invite_settings to authenticated;
+grant insert (public_slug,event_date,event_time), update (public_slug,event_date,event_time) on public.community_invite_links to authenticated;
 
 -- Like the existing public UUID lookup, only resolve ONE public invitation by
 -- its exact key. No list, IDs of other records, or private data are exposed.
