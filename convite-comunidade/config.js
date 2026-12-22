@@ -2,7 +2,7 @@
 if(typeof document!=='undefined'&&document.head&&!document.head.querySelector('link[rel~="icon"]')){
   const favicon=document.createElement('link');
   favicon.rel='icon';favicon.type='image/png';favicon.sizes='64x64';
-  favicon.href='/convite-comunidade/favicon-selo.png';
+  favicon.href='/convite-comunidade/favicon-selo-v2.png';
   document.head.appendChild(favicon);
 }
 const inviteBackend = (() => {
