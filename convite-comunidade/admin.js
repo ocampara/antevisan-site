@@ -29,6 +29,33 @@ let busy = false;
 let touchStart;
 let suggestedSlug='';
 const els=editor.elements;
+const tuesdayPreset=document.getElementById('preset-tuesday');
+const thursdayPreset=document.getElementById('preset-thursday');
+const dateNote=document.getElementById('date-note');
+let initialDate='',initialTime='',dateTouched=false;
+function nextDate(weekday,now=new Date()){
+  // Calculate the calendar date in Brasília regardless of the device timezone.
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const get=type=>parts.find(p=>p.type===type).value;
+  const date=new Date(Date.UTC(Number(get('year')),Number(get('month'))-1,Number(get('day')),12));
+  date.setUTCDate(date.getUTCDate()+(Number(weekday)-date.getUTCDay()+7)%7);
+  return date.toISOString().slice(0,10);
+}
+function refreshPresets(){
+  const day=els.event_date.value?new Date(els.event_date.value+'T12:00:00Z').getUTCDay():-1;
+  tuesdayPreset.setAttribute('aria-pressed',String(day===2&&els.event_time.value==='19:00'));
+  thursdayPreset.setAttribute('aria-pressed',String(day===4&&els.event_time.value==='19:00'));
+}
+function touchDate(){
+  dateTouched=true;dateNote.hidden=true;updateSuggestion();refreshPresets();
+}
+function choosePreset(day){
+  if(busy)return;
+  els.event_date.value=nextDate(day);els.event_time.value='19:00';
+  touchDate();
+}
+tuesdayPreset.addEventListener('click',()=>choosePreset(2));
+thursdayPreset.addEventListener('click',()=>choosePreset(4));
 function proposeAlias() {
   const name=els.inviter.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
   if(!name) return '';
@@ -44,7 +71,8 @@ function updateSuggestion() {
   els.public_slug.value=suggestedSlug;
 }
 els.inviter.addEventListener('input',updateSuggestion);
-els.event_date.addEventListener('input',updateSuggestion);
+els.event_date.addEventListener('input',touchDate);
+els.event_time.addEventListener('input',touchDate);
 
 function refreshButtons() {
   previous.disabled = busy || index === 0;
@@ -52,6 +80,7 @@ function refreshButtons() {
   newInvite.disabled = busy || index === invitations.length;
   signOut.disabled = busy;
   dayFilter.disabled=busy;
+  tuesdayPreset.disabled=thursdayPreset.disabled=busy;
   editor.querySelector('button[type="submit"], button:not([type])').disabled = busy;
 }
 
@@ -60,8 +89,13 @@ function showInvitation(target) {
   const invite = invitations[index];
   editor.elements.inviter.value = invite?.inviter ?? '';
   editor.elements.button_url.value = invite?.button_url ?? '';
-  els.event_date.value=invite?.event_date??'';
-  els.event_time.value=(invite?.event_time??'').slice(0,5);
+  const preferredDay=invite?invitationDay(invite):activeFilter;
+  const day=/^[0-6]$/.test(preferredDay)?preferredDay:'4';
+  els.event_date.value=invite?.event_date??nextDate(day);
+  els.event_time.value=(invite?.event_time??'19:00').slice(0,5);
+  initialDate=els.event_date.value;initialTime=els.event_time.value;dateTouched=false;
+  dateNote.hidden=!(invite&&!invite.event_date);
+  refreshPresets();
   els.event_date.required=els.event_time.required=!invite;
   els.public_slug.value=invite?.public_slug??'';
   els.public_slug.readOnly=!!(invite?.main||invite?.public_slug);
@@ -90,8 +124,9 @@ function hasUnsavedChanges(){
   const current = invitations[index];
   return editor.elements.inviter.value !== (current?.inviter ?? '')
     || editor.elements.button_url.value !== (current?.button_url ?? '')
-    || els.event_date.value!==(current?.event_date??'')
-    || els.event_time.value!==(current?.event_time??'').slice(0,5)
+    || els.event_date.value!==initialDate
+    || els.event_time.value!==initialTime
+    || (dateTouched&&!!current&&!current.event_date)
     || els.public_slug.value!==(current?.public_slug??'');
   }
 function goTo(target) {
@@ -174,9 +209,12 @@ editor.addEventListener('submit', async event => {
   let buttonUrl;
   try {buttonUrl = new URL(editor.elements.button_url.value);} catch {statusMessage.textContent='Informe um link público válido.';return;}
   const current=invitations[index];
-  const event_date=els.event_date.value||null;
-  const event_time=els.event_time.value||null;
   const public_slug=els.public_slug.value.trim()||null;
+  // Legacy links with no date get a suggestion, not an accidental new edition
+  // upon saving an unrelated field. Creating a new named link confirms its date.
+  const keepLegacyDefault=current&&!current.event_date&&!dateTouched&&!public_slug;
+  const event_date=keepLegacyDefault?null:(els.event_date.value||null);
+  const event_time=keepLegacyDefault?null:(els.event_time.value||null);
   if(((!current||public_slug)&&(!event_date||!event_time))||!!event_date!==!!event_time) {
     statusMessage.textContent='Preencha data e horário juntos.';return;
   }

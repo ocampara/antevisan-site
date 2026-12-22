@@ -19,7 +19,10 @@ button{background:#28231b;color:#fff8e9;cursor:pointer}button:disabled{opacity:.
 a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:transparent}
 #navigation{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;margin-bottom:14px}
 #new-invite{grid-column:1/-1;background:transparent;color:#28231b}
-#slug-label small{color:#725729;font-size:12px}
+#slug-label small,#date-note{color:#725729;font-size:12px}
+.date-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.date-presets button{background:#fffcf5;color:#28231b;font-size:13px}
+.date-presets button[aria-pressed="true"]{background:#28231b;color:#fff8e9}
 #share{margin:16px 0;display:grid;gap:8px}
 </style>
 <script defer src="/convite-comunidade/config.js"></script>
@@ -43,7 +46,12 @@ a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:tr
 <form id="editor" hidden>
 <label>Nome de quem convida <input name="inviter" maxlength="65" required></label>
 <label>Link do botão <input name="button_url" type="url" maxlength="2048" placeholder="https://" required></label>
+<div class="date-presets" role="group" aria-label="Horários padrão do encontro">
+<button id="preset-tuesday" type="button" aria-pressed="false">Terça · 19h</button>
+<button id="preset-thursday" type="button" aria-pressed="false">Quinta · 19h</button>
+</div>
 <label>Data do encontro <input name="event_date" type="date"></label>
+<small id="date-note" hidden>Data sugerida. Escolha um atalho ou ajuste o calendário para gravá-la neste convite já existente.</small>
 <label>Horário (Brasília) <input name="event_time" type="time"></label>
 <label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca"><small>O endereço fica fixo após salvar; o link anterior continua válido.</small></label>
 <button id="submit-invite">Salvar alterações</button>
