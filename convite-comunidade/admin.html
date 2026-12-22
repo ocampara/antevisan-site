@@ -12,8 +12,9 @@ main{width:min(100%,440px);padding:30px;background:#fff8e9;border:1px solid #b8a
 h1{font:400 36px/1.1 Georgia,serif;margin:0 0 24px}
 form{display:grid;gap:14px} [hidden]{display:none!important}
 label{display:grid;gap:5px;font-size:14px}
-input,button{font:inherit;padding:10px 12px;border:1px solid #8e7852;border-radius:2px}
-input{width:100%;background:#fffcf5}
+input,button,select{font:inherit;padding:10px 12px;border:1px solid #8e7852;border-radius:2px}
+input,select{width:100%;background:#fffcf5}
+#filter-panel{margin:0 0 15px}
 button{background:#28231b;color:#fff8e9;cursor:pointer}button:disabled{opacity:.6}
 a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:transparent}
 #navigation{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;margin-bottom:14px}
@@ -32,6 +33,7 @@ a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:tr
 <label>Senha <input name="password" type="password" required autocomplete="current-password"></label>
 <button>Entrar</button>
 </form>
+<label id="filter-panel" hidden>Dia do encontro <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select></label>
 <nav id="navigation" aria-label="Convites" hidden>
 <button id="previous" type="button" aria-label="Convite anterior">‹</button>
 <span id="position" aria-live="polite"></span>
