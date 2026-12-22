@@ -159,3 +159,12 @@ body:has(#workspace[hidden]) .app{position:relative;padding-top:128px}
  .login-seal{width:84px;height:84px}
 }
 @media(max-height:550px){body:has(#workspace[hidden]) .app{padding-top:104px;justify-content:flex-start}.login-seal{top:13px;width:67px;height:67px}}
+
+/* Generous, symmetrical whitespace at the transition to sharing. */
+#date-note{display:none!important}
+#editor fieldset:last-of-type{margin-top:17px}
+.share-area{margin-top:42px;padding-top:42px}
+@media(max-width:680px){
+ #editor fieldset:last-of-type{margin-top:13px}
+ .share-area{margin-top:34px;padding-top:34px}
+}

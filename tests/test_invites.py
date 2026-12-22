@@ -148,6 +148,8 @@ with sync_playwright() as p:
     page.locator('#editor').wait_for(state='visible')
     assert page.locator('.invite-card').count()==2
     assert not page.locator('#navigation').is_visible()
+    assert not page.locator('#date-note').is_visible()
+    assert page.locator('.share-area').evaluate('(el)=>getComputedStyle(el).marginTop===getComputedStyle(el).paddingTop')
     assert page.locator('#form-preview-frame').get_attribute('src') is None
     page.context.route('https://docs.google.com/forms/**', lambda route: route.fulfill(content_type='text/html; charset=utf-8', body='<h1>Form preview test</h1>'))
     previous_form=page.locator('[name=button_url]').input_value()
