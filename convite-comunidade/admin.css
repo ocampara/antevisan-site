@@ -104,3 +104,58 @@ body:has(#workspace[hidden]) .status{position:static;width:min(100%,320px);margi
 .form-preview summary{cursor:pointer;width:max-content;max-width:100%;padding:4px 0}
 .form-preview iframe{display:block;width:100%;height:min(62vh,520px);margin:10px 0;border:1px solid #b8a77f;border-radius:2px;background:#fff9eb}
 .form-preview a{display:inline-block;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+
+/* More legible editorial hierarchy without adding content or nested panels. */
+body:has(#workspace:not([hidden])) .app{max-width:1100px;padding-top:34px}
+body:has(#workspace:not([hidden])) .topbar{margin-bottom:40px;padding-bottom:21px}
+.brand-seal{display:block;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 3px #201b1226)}
+.workspace{grid-template-columns:minmax(205px,250px) minmax(0,1fr);gap:30px}
+.sidebar{gap:16px;padding:12px 0}
+.sidebar #new-invite{background:#f7eed9;border-color:#a58e61;color:#4c3c23;font-weight:500}
+#filter-panel{font-size:11px}
+#filter-panel select{background:transparent;border-color:#b8a77f80}
+.invite-list{gap:4px}
+.invite-card{padding:15px 13px;border-bottom:1px solid #b8a77f50}
+.invite-card strong{font:400 19px/1.15 Didot,"Bodoni 72",Baskerville,Georgia,serif;color:#28231b}
+.invite-card small{font-size:12px}
+.invite-card[aria-current="true"]{background:#fff9ebd9;border-color:#aa935f;box-shadow:inset 3px 0 #9d8350}
+.edit-panel{padding:27px 30px 24px;background:linear-gradient(140deg,#fff9ebbd,#fff9eb62);border:1px solid #b8a77f85;border-radius:3px;box-shadow:0 8px 28px #3d2c1610}
+#editor{gap:25px}
+#editor input[name=inviter]{font:400 28px/1.2 Didot,"Bodoni 72",Baskerville,Georgia,serif;border:0;border-bottom:1px solid #b8a77f;background:transparent;padding:4px 0 10px;min-height:49px}
+#editor fieldset{gap:11px}
+#editor legend{font:400 21px/1.15 Didot,"Bodoni 72",Baskerville,Georgia,serif;color:#28231b;margin-bottom:9px}
+.date-presets button{min-height:51px;justify-content:space-between;padding:11px 14px}
+.date-presets button strong{font:400 19px/1 Georgia,serif}
+.date-presets button[aria-pressed=true]{background:#22211d;color:#f5ead1;border-color:#332c20}
+.editor-actions{display:flex;justify-content:flex-end}
+.editor-actions .primary{transition:none;width:auto;min-width:190px;background:transparent;color:#645743;border-color:#b8a77f}
+.editor-actions .primary:hover:not(:disabled){background:#fff9eb}
+#editor:has(#draft-badge:not([hidden])) .editor-actions .primary{background:#22211d;color:#f5ead1;border-color:#332c20}
+.share-area{padding-top:21px;margin-top:24px;border-top:1px solid #b8a77f80}
+#share{gap:11px}
+#share>label{font:400 21px/1.15 Didot,"Bodoni 72",Baskerville,Georgia,serif;color:#28231b}
+#share-url{font:400 12px/1.4 "Avenir Next",Avenir,Arial,sans-serif}
+.share-actions .primary{transition:none}
+.share-actions{grid-template-columns:minmax(145px,1fr) auto;gap:14px;align-items:center}
+.share-actions .open-link{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-left:10px;padding-right:10px}
+.edit-panel:has(#draft-badge:not([hidden])) .share-actions .primary{background:transparent;border-color:#b8a77f;color:#645743}
+#share .preview-panel{margin-top:3px}
+body:has(#workspace[hidden]) .app{position:relative;padding-top:128px}
+.login-brand{gap:0;margin-bottom:18px}
+.login-seal{position:absolute;top:clamp(26px,5.5vh,65px);left:50%;transform:translateX(-50%);width:96px;height:96px}
+@media(max-width:680px){
+ body:has(#workspace:not([hidden])) .app{padding:20px 17px 34px}
+ body:has(#workspace:not([hidden])) .topbar{margin-bottom:28px;padding-bottom:15px}
+ .brand-seal{width:47px;height:47px}
+ .workspace{grid-template-columns:1fr;gap:18px}
+ .sidebar{padding:0;gap:10px}
+ .invite-card{padding:12px 10px}
+ .edit-panel{padding:20px 17px}
+ #editor{gap:20px}
+ #editor input[name=inviter]{font-size:26px}
+ .editor-actions .primary{width:100%}
+ .share-actions{grid-template-columns:1fr auto;gap:7px}
+ body:has(#workspace[hidden]) .app{padding-top:122px}
+ .login-seal{width:84px;height:84px}
+}
+@media(max-height:550px){body:has(#workspace[hidden]) .app{padding-top:104px;justify-content:flex-start}.login-seal{top:13px;width:67px;height:67px}}

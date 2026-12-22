@@ -115,6 +115,7 @@ with sync_playwright() as p:
     assert not page.locator('.topbar').is_visible()
     assert page.locator('#login h1').count()==1
     assert page.locator('.login-seal').evaluate('(img)=>img.complete && img.naturalWidth>0')
+    assert page.locator('.login-seal').bounding_box()['y']<100
     assert page.locator('#login .remember').evaluate('(el)=>getComputedStyle(el).display')=='flex'
     assert page.locator('#login input').count()==3
     if os.getenv('INVITE_TEST_SCREENSHOTS'):
@@ -157,6 +158,7 @@ with sync_playwright() as p:
     page.locator('#form-preview-frame').wait_for(state='hidden')
     page.locator('[name=button_url]').fill(previous_form)
     if os.getenv('INVITE_TEST_SCREENSHOTS'):
+        page.wait_for_timeout(250)
         page.screenshot(path='/tmp/invite-admin-desktop.png',full_page=True)
         page.set_viewport_size({'width':390,'height':844})
         page.screenshot(path='/tmp/invite-admin-mobile.png',full_page=True)
