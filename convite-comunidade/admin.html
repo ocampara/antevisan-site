@@ -4,66 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Editar convite | +Novos da Mesa Club</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#e8dcc4;color:#28231b;font-family:"Avenir Next",system-ui,sans-serif}
-main{width:min(100%,440px);padding:30px;background:#fff8e9;border:1px solid #b8a77f;box-shadow:0 12px 32px #241c1226}
-h1{font:400 36px/1.1 Georgia,serif;margin:0 0 24px}
-form{display:grid;gap:14px} [hidden]{display:none!important}
-label{display:grid;gap:5px;font-size:14px}
-input,button,select{font:inherit;padding:10px 12px;border:1px solid #8e7852;border-radius:2px}
-input,select{width:100%;background:#fffcf5}
-#filter-panel{margin:0 0 15px}
-button{background:#28231b;color:#fff8e9;cursor:pointer}button:disabled{opacity:.6}
-a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:transparent}
-#navigation{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;margin-bottom:14px}
-#new-invite{grid-column:1/-1;background:transparent;color:#28231b}
-#slug-label small,#date-note{color:#725729;font-size:12px}
-.date-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.date-presets button{background:#fffcf5;color:#28231b;font-size:13px}
-.date-presets button[aria-pressed="true"]{background:#28231b;color:#fff8e9}
-#share{margin:16px 0;display:grid;gap:8px}
-</style>
+<meta name="theme-color" content="#111511">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://arsdoxmbwtsjplkewyid.supabase.co wss://arsdoxmbwtsjplkewyid.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Convites | +Novos da Mesa Club</title>
+<link rel="stylesheet" href="/convite-comunidade/admin.css">
+<script defer src="/convite-comunidade/vendor/supabase-2.121.0.js"></script>
 <script defer src="/convite-comunidade/config.js"></script>
+<script defer src="/convite-comunidade/admin-session.js"></script>
 <script defer src="/convite-comunidade/admin.js"></script>
 </head>
 <body>
-<main>
-<h1>Convites da comunidade</h1>
-<form id="login">
-<label>E-mail <input name="email" type="email" required autocomplete="username"></label>
-<label>Senha <input name="password" type="password" required autocomplete="current-password"></label>
-<button>Entrar</button>
-</form>
-<label id="filter-panel" hidden>Dia do encontro <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select></label>
-<nav id="navigation" aria-label="Convites" hidden>
-<button id="previous" type="button" aria-label="Convite anterior">‹</button>
-<span id="position" aria-live="polite"></span>
-<button id="next" type="button" aria-label="Próximo convite">›</button>
-<button id="new-invite" type="button">+ Adicionar pessoa / convite</button>
-</nav>
-<form id="editor" hidden>
-<label>Nome de quem convida <input name="inviter" maxlength="65" required></label>
-<label>Link do botão <input name="button_url" type="url" maxlength="2048" placeholder="https://" required></label>
-<div class="date-presets" role="group" aria-label="Horários padrão do encontro">
-<button id="preset-tuesday" type="button" aria-pressed="false">Terça · 19h</button>
-<button id="preset-thursday" type="button" aria-pressed="false">Quinta · 19h</button>
-</div>
-<label>Data do encontro <input name="event_date" type="date"></label>
-<small id="date-note" hidden>Data sugerida. Escolha um atalho ou ajuste o calendário para gravá-la neste convite já existente.</small>
-<label>Horário (Brasília) <input name="event_time" type="time"></label>
-<label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca"><small>O endereço fica fixo após salvar; o link anterior continua válido.</small></label>
-<button id="submit-invite">Salvar alterações</button>
-<button id="sign-out" type="button">Sair</button>
-</form>
-<div id="share" hidden>
-<label>Link deste convite <input id="share-url" type="url" readonly></label>
-<button id="copy-link" type="button">Copiar link</button>
-<a id="open-invite" target="_blank" rel="noopener">Abrir este convite</a>
-</div>
-<p id="status" role="status" aria-live="polite"></p>
-<a href="/convite-comunidade/">Ver convite</a>
+<main class="app">
+  <header class="topbar">
+    <a class="brand" href="/convite-comunidade/" aria-label="+Novos da Mesa Club">
+      <span class="brand-mark">+NM</span><span>MAIS NOVOS<br>DA MESA CLUB</span>
+    </a>
+    <span class="admin-badge">ADMINISTRAÇÃO</span>
+  </header>
+  <div class="page-heading"><div><p class="eyebrow">COMUNIDADE</p><h1>Convites</h1><p class="lead">Organize seus encontros e compartilhe o convite certo.</p></div></div>
+  <form id="login" method="post" class="panel login-card">
+    <div><p class="eyebrow">ACESSO RESTRITO</p><h2>Bem-vindo de volta</h2><p class="muted">Entre com sua conta de administrador.</p></div>
+    <label>E-mail <input name="email" type="email" required autocomplete="username" placeholder="seu@email.com"></label>
+    <label>Senha <input name="password" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+    <label class="remember"><input name="remember" type="checkbox"><span>Manter minha sessão iniciada<small>Use apenas em um dispositivo de confiança.</small></span></label>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+  <section id="workspace" class="workspace" hidden aria-label="Gerenciar convites">
+    <aside class="panel sidebar">
+      <div class="panel-heading"><h2>Seus convites</h2><span class="count" id="invite-count">0</span></div>
+      <button id="new-invite" type="button" class="secondary">+ Adicionar convite</button>
+      <label id="filter-panel" hidden>Dia do encontro
+        <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select>
+      </label>
+      <div id="invite-list" class="invite-list" aria-label="Convites disponíveis"></div>
+      <nav id="navigation" aria-label="Navegação de convites" hidden>
+        <button id="previous" type="button" class="icon-button" aria-label="Convite anterior">‹</button>
+        <span id="position" aria-live="polite"></span>
+        <button id="next" type="button" class="icon-button" aria-label="Próximo convite">›</button>
+      </nav>
+    </aside>
+    <section class="panel edit-panel">
+      <form id="editor" method="post" hidden>
+        <div class="editor-heading"><div><p class="eyebrow">CONFIGURAÇÕES</p><h2 id="editing-title">Editar convite</h2><p class="muted" id="editing-subtitle">Selecione um convite</p></div><span class="draft-badge" id="draft-badge" hidden>Alterações não salvas</span></div>
+        <fieldset><legend><span>01</span> Quem convida</legend>
+          <label>Nome de quem convida <input name="inviter" maxlength="65" required placeholder="Nome que aparece na carta"></label>
+        </fieldset>
+        <fieldset><legend><span>02</span> Quando acontece</legend>
+          <div class="date-presets" role="group" aria-label="Horários padrão do encontro">
+            <button id="preset-tuesday" type="button" aria-pressed="false"><span>Terça-feira</span><strong>19h</strong></button>
+            <button id="preset-thursday" type="button" aria-pressed="false"><span>Quinta-feira</span><strong>19h</strong></button>
+          </div>
+          <div class="date-grid"><label>Data do encontro <input name="event_date" type="date"></label><label>Horário (Brasília) <input name="event_time" type="time"></label></div>
+          <small id="date-note" class="notice" hidden>Data sugerida. Escolha um atalho ou ajuste o calendário para gravá-la.</small>
+        </fieldset>
+        <fieldset><legend><span>03</span> Inscrição e endereço</legend>
+          <label>Link do formulário <input name="button_url" type="url" maxlength="2048" placeholder="https://…" required></label>
+          <label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca"><small>O endereço fica fixo após salvar. O link anterior continua válido.</small></label>
+        </fieldset>
+        <div class="editor-actions"><button id="submit-invite" class="primary">Salvar alterações</button><button id="sign-out" type="button" class="quiet">Sair</button></div>
+      </form>
+    </section>
+    <aside class="panel preview-panel">
+      <p class="eyebrow">COMPARTILHAR</p><h2>Prévia do convite</h2>
+      <div class="preview-image"><img src="/convite-comunidade/preview-convite.jpg" alt="Envelope preto com selo dourado da +Novos da Mesa Club" width="1200" height="630"></div>
+      <div class="preview-meta"><span class="preview-domain">ANTEVISAN.COM.BR</span><strong>Seu convite | +Novos da Mesa Club</strong><p>Um convite para estar nas mesas certas.</p></div>
+      <div id="share" hidden><label>Seu link <input id="share-url" type="url" readonly></label><button id="copy-link" class="primary" type="button">Copiar link</button><a id="open-invite" class="open-link" target="_blank" rel="noopener">Abrir convite</a></div>
+      <p class="muted" id="share-empty" hidden>Salve o convite para gerar seu link.</p>
+    </aside>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
 </body>
 </html>

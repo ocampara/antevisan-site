@@ -1,0 +1,1 @@
+Official @supabase/supabase-js npm package, pinned version 2.121.0. UMD browser bundle from dist/umd/supabase.js. Package integrity sha512-SvsOszZwEBWk3UFlt8uaRcrKjPVnL56rj3qTEVk7FpoB4neJfZac4cc9yKSpvSeYamtJUAL23nkedcfzjAZavQ==. License reproduced in SUPABASE-LICENSE.txt. No external script URL.

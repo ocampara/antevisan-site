@@ -2,7 +2,7 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
-import json, os
+import json, os, base64, time
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,14 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
-shared={}
+shared={'refreshes':0,'logouts':0,'admin':True}
+USER={'id':'12345678-1234-1234-1234-123456789abc','aud':'authenticated','role':'authenticated','email':'admin@example.org','app_metadata':{},'user_metadata':{},'created_at':'2026-01-01T00:00:00Z'}
+def jwt():
+    encode=lambda x:base64.urlsafe_b64encode(json.dumps(x).encode()).decode().rstrip('=')
+    return encode({'alg':'HS256','typ':'JWT'})+'.'+encode({'sub':USER['id'],'exp':int(time.time())+3600,'aud':'authenticated','role':'authenticated'})+'.test'
+def auth_session():
+    return {'access_token':jwt(),'refresh_token':'fake-refresh-'+str(shared['refreshes']),'token_type':'bearer','expires_in':3600,'expires_at':int(time.time())+3600,'user':USER}
+
 main={'id':1,'inviter':'Guilherme Campara','button_url':'https://example.org/main','event_date':None,'event_time':None}
 other={'id':2,'slug':UUID,'inviter':'Ana Clara','button_url':'https://example.org/ana','event_date':'2026-12-22','event_time':'19:00:00','public_slug':'ana-clara-terca'}
 rows=[other.copy()]
@@ -37,8 +44,15 @@ def backend(route):
         else: value=[r for r in rows if key in [r['slug'],r.get('public_slug')]]
     elif path.endswith('/community_invite_by_slug'):
         value=[r for r in rows if r['slug']==req.post_data_json['invite_slug']]
-    elif path.endswith('/auth/v1/token'): value={'access_token':'test'}
-    elif path.endswith('/fx_is_admin'): value=True
+    elif path.endswith('/auth/v1/token'):
+        if 'grant_type=refresh_token' in req.url: shared['refreshes']+=1
+        value=auth_session()
+    elif path.endswith('/auth/v1/user'): value=USER
+    elif path.endswith('/auth/v1/logout'):
+        assert 'scope=local' in req.url
+        shared['logouts']+=1
+        route.fulfill(status=204,headers=h,body='');return
+    elif path.endswith('/fx_is_admin'): value=shared['admin']
     elif path.endswith('/community_invite_settings'):
         if req.method=='PATCH': main.update(req.post_data_json)
         value=[main]
@@ -56,8 +70,8 @@ def backend(route):
     route.fulfill(status=200,headers=h,body=json.dumps(value))
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox'])
-    page=browser.new_page()
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
+    page=browser.new_page(viewport={'width':1440,'height':1000})
     page.route('https://arsdoxmbwtsjplkewyid.supabase.co/**',backend)
     page.goto(base+'/convite-comunidade/c/slow',wait_until='domcontentloaded')
     page.wait_for_function("document.querySelector('#hint').textContent.includes('Carregando')")
@@ -93,6 +107,32 @@ with sync_playwright() as p:
     page.locator('[name=password]').fill('test')
     page.locator('#login button').click()
     page.locator('#editor').wait_for(state='visible')
+    assert page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')") is None
+    page.reload()
+    page.locator('#login').wait_for(state='visible')
+    page.locator('[name=email]').fill('admin@example.org')
+    page.locator('[name=password]').fill('test')
+    page.locator('[name=remember]').check()
+    page.locator('#login button').click()
+    page.locator('#editor').wait_for(state='visible')
+    assert page.locator('.invite-card').count()==2
+    if os.getenv('INVITE_TEST_SCREENSHOTS'):
+        page.screenshot(path='/tmp/invite-admin-desktop.png',full_page=True)
+        page.set_viewport_size({'width':390,'height':844})
+        page.screenshot(path='/tmp/invite-admin-mobile.png',full_page=True)
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.set_viewport_size({'width':1440,'height':1000})
+    saved=page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')")
+    assert saved and 'fake-refresh' in saved and 'password' not in saved
+    page.reload()
+    page.locator('#editor').wait_for(state='visible')
+    assert not page.locator('#login').is_visible()
+    # Expiration forces the official SDK to exchange and rotate the refresh token.
+    page.evaluate("() => {const k='plusnm:invite-admin:session:v1';const x=JSON.parse(localStorage.getItem(k));x.expires_at=1;localStorage.setItem(k,JSON.stringify(x));}")
+    page.reload()
+    page.locator('#editor').wait_for(state='visible')
+    assert shared['refreshes']>=1
+    assert 'fake-refresh-'+str(shared['refreshes']) in page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')")
     page.locator('#new-invite').click()
     page.locator('[name=inviter]').fill('João da Silva')
     page.locator('[name=button_url]').fill('https://example.org/joao')
@@ -100,7 +140,7 @@ with sync_playwright() as p:
     page.locator('[name=event_time]').fill('20:15')
     assert page.locator('[name=public_slug]').input_value()=='joao-da-silva-quinta'
     page.locator('#submit-invite').click()
-    page.wait_for_function("document.querySelector('#status').textContent.includes('Convite criado')")
+    page.get_by_text("Convite criado.",exact=False).wait_for()
     url=page.locator('#share-url').input_value()
     assert url.endswith('/convite-comunidade/c/joao-da-silva-quinta')
     assert page.locator('[name=public_slug]').get_attribute('readonly') is not None
@@ -108,8 +148,24 @@ with sync_playwright() as p:
     page.locator('[name=event_date]').fill('2027-01-12')
     page.locator('[name=event_time]').fill('18:45')
     page.locator('#submit-invite').click()
-    page.wait_for_function("document.querySelector('#status').textContent.includes('Convite atualizado')")
+    page.get_by_text("Convite atualizado.",exact=True).wait_for()
     assert page.locator('#share-url').input_value()==url
+    page.locator('#sign-out').click()
+    page.locator('#login').wait_for(state='visible')
+    assert page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')") is None
+    page.reload();page.locator('#login').wait_for(state='visible')
+    assert shared['logouts']>=1
+    page.locator('[name=email]').fill('admin@example.org')
+    page.locator('[name=password]').fill('test')
+    page.locator('[name=remember]').check()
+    page.locator('#login button').click()
+    page.locator('#editor').wait_for(state='visible')
+    shared['admin']=False
+    page.reload()
+    page.locator('#login').wait_for(state='visible')
+    assert not page.locator('#workspace').is_visible()
+    assert not page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')")
+    shared['admin']=True
     page.goto(url)
     page.locator('#inviter-container').wait_for(state='visible')
     assert page.locator('#inviter').text_content()=='João da Silva'
@@ -119,4 +175,4 @@ with sync_playwright() as p:
     assert page.locator('#form-link').get_attribute('href')=='https://example.org/joao'
     browser.close()
 server.shutdown()
-print('PASS: first frame, delayed render, legacy UUID/default, alias, metadata, invalid links, admin create/edit, open animation.')
+print('PASS: first frame, delayed render, legacy UUID/default, alias, metadata, invalid links, admin create/edit, open animation, opt-in persistence, reload, local logout.')

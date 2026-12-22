@@ -37,6 +37,16 @@ const inviteBackend = (() => {
 
   return {
     formatEvent,
+    async verifyAdmin(token){
+      const isAdmin=await request('/rest/v1/rpc/fx_is_admin',{method:'POST',token,body:'{}'});
+      if(isAdmin!==true){const error=new Error('Esta conta não tem acesso ao painel.');error.status=403;throw error;}
+    },
+    createAdminAuthClient(storage){
+      if(!window.supabase?.createClient)throw new Error('Não foi possível carregar o login. Atualize a página.');
+      return window.supabase.createClient(origin,key,{auth:{
+        storageKey:'plusnm:invite-admin:session:v1',storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false
+      }});
+    },
     validAlias(value) {return typeof value==='string' && value.length>=3 && value.length<=80 && alias.test(value) && !uuid.test(value);},
     async read(slug) {
       if (slug!==null && (typeof slug!=='string' || (!uuid.test(slug) && !this.validAlias(slug)))) return undefined;
