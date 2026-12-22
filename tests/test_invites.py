@@ -103,6 +103,16 @@ with sync_playwright() as p:
         assert page.locator('#form-link').get_attribute('href') is None
         assert not page.locator('#inviter-container').is_visible()
     page.goto(base+'/convite-comunidade/admin')
+    page.locator('#login').wait_for(state='visible')
+    assert not page.locator('.topbar').is_visible()
+    assert page.locator('#login h1').count()==1
+    assert page.locator('#login input').count()==3
+    if os.getenv('INVITE_TEST_SCREENSHOTS'):
+        page.screenshot(path='/tmp/invite-login-desktop.png')
+        page.set_viewport_size({'width':390,'height':844})
+        page.screenshot(path='/tmp/invite-login-mobile.png')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.set_viewport_size({'width':1440,'height':1000})
     page.locator('[name=email]').fill('admin@example.org')
     page.locator('[name=password]').fill('test')
     page.locator('#login button').click()
