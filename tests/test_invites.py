@@ -106,6 +106,8 @@ with sync_playwright() as p:
     page.locator('#login').wait_for(state='visible')
     assert not page.locator('.topbar').is_visible()
     assert page.locator('#login h1').count()==1
+    assert page.locator('.login-seal').evaluate('(img)=>img.complete && img.naturalWidth>0')
+    assert page.locator('#login .remember').evaluate('(el)=>getComputedStyle(el).display')=='flex'
     assert page.locator('#login input').count()==3
     if os.getenv('INVITE_TEST_SCREENSHOTS'):
         page.screenshot(path='/tmp/invite-login-desktop.png')
@@ -165,6 +167,7 @@ with sync_playwright() as p:
     assert page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')") is None
     page.reload();page.locator('#login').wait_for(state='visible')
     assert shared['logouts']>=1
+    assert page.locator('#status').text_content()==''
     page.locator('[name=email]').fill('admin@example.org')
     page.locator('[name=password]').fill('test')
     page.locator('[name=remember]').check()

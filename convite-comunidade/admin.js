@@ -299,7 +299,7 @@ editor.addEventListener('submit', async event => {
 
 signOut.addEventListener('click',async()=>{
   const revoke=inviteAdminSession.signOut();
-  showLoggedOut('Sessão encerrada neste navegador.');
+  showLoggedOut();
   const submit=login.querySelector('button[type="submit"]');submit.disabled=true;
   try{await revoke;}catch{statusMessage.textContent='Você saiu deste navegador. A revogação remota não pôde ser confirmada.';}finally{submit.disabled=false;}
   login.elements.email.focus();

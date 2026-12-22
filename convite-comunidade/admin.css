@@ -81,14 +81,16 @@ body:has(#workspace[hidden]) .app{
 body:has(#workspace[hidden]) :is(.topbar,.page-heading){display:none}
 .login-card{width:min(100%,320px);display:grid;gap:17px;margin:0}
 .login-brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:18px}
-.login-monogram{font:400 31px/1 Didot,"Bodoni 72",Baskerville,Georgia,serif;letter-spacing:-.11em;color:#76613b;padding-right:3px}
-.login-rule{width:34px;height:1px;background:#b6a16b}
+.login-seal{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 3px 4px #201b1230)}
 .login-brand h1{font:400 39px/1.05 Didot,"Bodoni 72",Baskerville,Georgia,serif;letter-spacing:-.015em;color:#28231b;margin:0}
 .login-card label{color:#645743;font-size:13px;font-weight:500;gap:7px}
 .login-card input:not([type=checkbox]){min-height:48px;background:#fff9eb80;color:#28231b;border:1px solid #b8a77f;border-radius:2px;padding:12px 13px}
 .login-card input::placeholder{color:#887a61}
-.login-card .remember{align-items:center;gap:9px;margin:1px 0 5px;font-size:12px}
-.login-card .remember input{accent-color:#76613b;margin:0;width:16px;min-height:16px}
+.login-card .remember{display:flex;align-items:center;gap:9px;margin:1px 0 5px;font-size:12px}
+.login-card .remember input{appearance:none;-webkit-appearance:none;display:grid;place-content:center;flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:0;padding:0;border:1px solid #9d8350;border-radius:4px;background:#fff9eb80;cursor:pointer}
+.login-card .remember input:checked{background:#76613b;border-color:#76613b}
+.login-card .remember input:checked::after{content:"";width:5px;height:9px;border-right:2px solid #fff9eb;border-bottom:2px solid #fff9eb;transform:translateY(-1px) rotate(45deg)}
+.login-card .remember span{flex:1}
 .login-card .primary{border-radius:2px;min-height:48px;background:#22211d;color:#f5ead1;border:1px solid #332c20;font-size:13px;letter-spacing:.075em;font-weight:400}
 .login-card .primary:hover:not(:disabled){background:#393124;color:#fff5df}
 body:has(#workspace[hidden]) :focus-visible{outline:2px solid #8e6930;outline-offset:4px}
