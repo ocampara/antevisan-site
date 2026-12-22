@@ -38,9 +38,7 @@ label small,small{color:var(--muted);font-size:11px;line-height:1.45;font-weight
 .invite-card small{font-size:11px;overflow-wrap:anywhere}
 .invite-card[aria-current="true"]{background:#fff9eb9f;border-color:#b8a77f;box-shadow:inset 2px 0 #9d8350}
 .invite-card:hover:not(:disabled){background:#fff9eb80}
-#navigation{display:grid;grid-template-columns:34px 1fr 34px;gap:5px;align-items:center;text-align:center}
-#navigation .icon-button{font-size:20px;padding:5px;min-height:32px}
-#position{font-size:11px;color:var(--muted)}
+#navigation{display:none!important}
 #new-invite{width:100%}
 .edit-panel{padding-left:32px;border-left:1px solid #b8a77f80}
 #editor{display:grid;gap:19px}

@@ -138,6 +138,7 @@ with sync_playwright() as p:
     page.locator('#login button').click()
     page.locator('#editor').wait_for(state='visible')
     assert page.locator('.invite-card').count()==2
+    assert not page.locator('#navigation').is_visible()
     if os.getenv('INVITE_TEST_SCREENSHOTS'):
         page.screenshot(path='/tmp/invite-admin-desktop.png',full_page=True)
         page.set_viewport_size({'width':390,'height':844})
