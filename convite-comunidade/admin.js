@@ -44,17 +44,29 @@ function nextDate(weekday,now=new Date()){
   date.setUTCDate(date.getUTCDate()+(Number(weekday)-date.getUTCDay()+7)%7);
   return date.toISOString().slice(0,10);
 }
+function selectedWeekday(){
+  return els.event_date.value?new Date(els.event_date.value+'T12:00:00Z').getUTCDay():-1;
+}
+function displayTime(time){
+  const [hours,minutes]=time.split(':');
+  return `${Number(hours)}h${minutes==='00'?'':minutes}`;
+}
 function refreshPresets(){
-  const day=els.event_date.value?new Date(els.event_date.value+'T12:00:00Z').getUTCDay():-1;
-  tuesdayPreset.setAttribute('aria-pressed',String(day===2&&els.event_time.value==='19:00'));
-  thursdayPreset.setAttribute('aria-pressed',String(day===4&&els.event_time.value==='19:00'));
+  const day=selectedWeekday();
+  for(const [button,weekday] of [[tuesdayPreset,2],[thursdayPreset,4]]){
+    const selected=day===weekday;
+    button.setAttribute('aria-pressed',String(selected));
+    button.querySelector('strong').textContent=displayTime(selected&&els.event_time.value?els.event_time.value:'19:00');
+  }
 }
 function touchDate(){
   dateTouched=true;dateNote.hidden=true;updateSuggestion();refreshPresets();updateDraftBadge();
 }
 function choosePreset(day){
   if(busy)return;
-  els.event_date.value=nextDate(day);els.event_time.value='19:00';
+  if(selectedWeekday()!==day){
+    els.event_date.value=nextDate(day);els.event_time.value='19:00';
+  }else if(!els.event_time.value){els.event_time.value='19:00';}
   touchDate();
 }
 tuesdayPreset.addEventListener('click',()=>choosePreset(2));

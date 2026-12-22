@@ -170,6 +170,12 @@ with sync_playwright() as p:
     assert len(rows)==2
     page.locator('[name=event_date]').fill('2027-01-12')
     page.locator('[name=event_time]').fill('18:45')
+    assert page.locator('#preset-tuesday strong').text_content()=='18h45'
+    assert page.locator('#preset-tuesday').get_attribute('aria-pressed')=='true'
+    assert page.locator('#preset-thursday strong').text_content()=='19h'
+    page.locator('#preset-tuesday').click()
+    assert page.locator('[name=event_time]').input_value()=='18:45'
+    assert page.locator('[name=event_date]').input_value()=='2027-01-12'
     page.locator('#submit-invite').click()
     page.get_by_text("Convite atualizado.",exact=True).wait_for()
     assert page.locator('#share-url').input_value()==url
