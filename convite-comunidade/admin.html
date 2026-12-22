@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#111511">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://arsdoxmbwtsjplkewyid.supabase.co wss://arsdoxmbwtsjplkewyid.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src https://docs.google.com; connect-src 'self' https://arsdoxmbwtsjplkewyid.supabase.co wss://arsdoxmbwtsjplkewyid.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Convites | +Novos da Mesa Club</title>
 <link rel="stylesheet" href="/convite-comunidade/admin.css">
 <script defer src="/convite-comunidade/vendor/supabase-2.121.0.js"></script>
@@ -58,7 +58,13 @@
         </fieldset>
         <fieldset><legend class="sr-only">Inscrição e endereço</legend>
           <label>Link do formulário <input name="button_url" type="url" maxlength="2048" placeholder="https://…" required></label>
-          <label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca"><small>Fixo após salvar. Links antigos continuam válidos.</small></label>
+          <details id="form-preview" class="form-preview">
+            <summary>Prévia do formulário</summary>
+            <iframe id="form-preview-frame" title="Prévia do formulário de inscrição" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" loading="lazy" hidden></iframe>
+            <p id="form-preview-note" class="muted" hidden>Este endereço não permite prévia aqui.</p>
+            <a id="form-preview-open" target="_blank" rel="noopener noreferrer" hidden>Abrir formulário ↗</a>
+          </details>
+          <label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca-19h"><small>Fixo após salvar. Links antigos continuam válidos.</small></label>
         </fieldset>
         <div class="editor-actions"><button id="submit-invite" class="primary">Salvar alterações</button></div>
       </form>

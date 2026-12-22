@@ -95,6 +95,12 @@ with sync_playwright() as p:
         assert page.locator('#inviter').text_content()=='Ana Clara'
         assert page.locator('meta[property="og:title"]').get_attribute('content')=='Seu convite | +Novos da Mesa Club'
         assert page.locator('meta[property="og:image"]').get_attribute('content').endswith('/preview-convite.jpg')
+    page.goto(base+'/convite-comunidade/c/ana-pascual-terca-19h')
+    page.locator('#inviter-container').wait_for(state='visible')
+    assert page.locator('#inviter').text_content()=='Ana Clara'
+    page.goto(base+'/convite-comunidade/c/guilherme-campara-quinta-19h')
+    page.locator('#inviter-container').wait_for(state='visible')
+    assert page.locator('#inviter').text_content()=='Guilherme Campara'
     page.goto(base+'/convite-comunidade/')
     page.locator('#inviter-container').wait_for(state='visible')
     assert page.locator('#inviter').text_content()=='Guilherme Campara'
@@ -139,6 +145,17 @@ with sync_playwright() as p:
     page.locator('#editor').wait_for(state='visible')
     assert page.locator('.invite-card').count()==2
     assert not page.locator('#navigation').is_visible()
+    assert page.locator('#form-preview-frame').get_attribute('src') is None
+    page.context.route('https://docs.google.com/forms/**', lambda route: route.fulfill(content_type='text/html; charset=utf-8', body='<h1>Form preview test</h1>'))
+    previous_form=page.locator('[name=button_url]').input_value()
+    page.locator('[name=button_url]').fill('https://docs.google.com/forms/d/e/EXAMPLE/viewform')
+    page.locator('#form-preview summary').click()
+    page.locator('#form-preview-frame').wait_for(state='visible')
+    assert page.locator('#form-preview-frame').get_attribute('src').endswith('viewform?embedded=true')
+    page.frame_locator('#form-preview-frame').get_by_text('Form preview test').wait_for(state='visible')
+    page.locator('#form-preview summary').click()
+    page.locator('#form-preview-frame').wait_for(state='hidden')
+    page.locator('[name=button_url]').fill(previous_form)
     if os.getenv('INVITE_TEST_SCREENSHOTS'):
         page.screenshot(path='/tmp/invite-admin-desktop.png',full_page=True)
         page.set_viewport_size({'width':390,'height':844})
@@ -161,11 +178,11 @@ with sync_playwright() as p:
     page.locator('[name=button_url]').fill('https://example.org/joao')
     page.locator('[name=event_date]').fill('2027-01-07')
     page.locator('[name=event_time]').fill('20:15')
-    assert page.locator('[name=public_slug]').input_value()=='joao-da-silva-quinta'
+    assert page.locator('[name=public_slug]').input_value()=='joao-da-silva-quinta-20h15'
     page.locator('#submit-invite').click()
     page.get_by_text("Convite criado.",exact=False).wait_for()
     url=page.locator('#share-url').input_value()
-    assert url.endswith('/convite-comunidade/c/joao-da-silva-quinta')
+    assert url.endswith('/convite-comunidade/c/joao-da-silva-quinta-20h15')
     assert page.locator('[name=public_slug]').get_attribute('readonly') is not None
     assert len(rows)==2
     page.locator('[name=event_date]').fill('2027-01-12')

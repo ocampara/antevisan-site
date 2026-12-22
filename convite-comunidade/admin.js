@@ -36,6 +36,36 @@ const tuesdayPreset=document.getElementById('preset-tuesday');
 const thursdayPreset=document.getElementById('preset-thursday');
 const dateNote=document.getElementById('date-note');
 let initialDate='',initialTime='',dateTouched=false;
+const formPreview=document.getElementById('form-preview');
+const formPreviewFrame=document.getElementById('form-preview-frame');
+const formPreviewNote=document.getElementById('form-preview-note');
+const formPreviewOpen=document.getElementById('form-preview-open');
+function clearFormPreview(){
+  formPreviewFrame.hidden=true;formPreviewFrame.removeAttribute('src');
+  formPreviewOpen.hidden=true;formPreviewOpen.removeAttribute('href');
+  formPreviewNote.hidden=true;
+}
+function refreshFormPreview(){
+  clearFormPreview();
+  if(!formPreview.open)return;
+  let url;
+  try{url=new URL(els.button_url.value.trim());}catch{}
+  if(!url||url.protocol!=='https:'||url.username||url.password){
+    formPreviewNote.textContent='Informe um link HTTPS válido.';formPreviewNote.hidden=false;return;
+  }
+  formPreviewOpen.href=url.href;formPreviewOpen.hidden=false;
+  if(url.origin!=='https://docs.google.com'||!/^\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?[A-Za-z0-9_-]+\/viewform\/?$/.test(url.pathname)){
+    formPreviewNote.textContent='Abra o formulário pelo link abaixo; a prévia integrada exige um link direto do Google Forms.';
+    formPreviewNote.hidden=false;return;
+  }
+  url.searchParams.set('embedded','true');
+  formPreviewFrame.src=url.href;formPreviewFrame.hidden=false;
+}
+formPreview.addEventListener('toggle',refreshFormPreview);
+els.button_url.addEventListener('change',refreshFormPreview);
+els.button_url.addEventListener('input',()=>{if(formPreview.open)clearFormPreview();});
+function resetFormPreview(){formPreview.open=false;clearFormPreview();}
+
 function nextDate(weekday,now=new Date()){
   // Calculate the calendar date in Brasília regardless of the device timezone.
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
@@ -75,9 +105,11 @@ function proposeAlias() {
   const name=els.inviter.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
   if(!name) return '';
   const weekday=els.event_date.value ? ['domingo','segunda','terca','quarta','quinta','sexta','sabado'][new Date(els.event_date.value+'T12:00:00Z').getUTCDay()] : 'convite';
-  let result=name+'-'+weekday;
+  const time=els.event_time.value?displayTime(els.event_time.value):'19h';
+  const base=name+'-'+weekday+'-'+time;
+  let result=base;
   const used=new Set(allInvitations.map(x=>x.public_slug));
-  for(let n=2;used.has(result);n++) result=name+'-'+weekday+'-'+n;
+  for(let n=2;used.has(result)||inviteBackend.reservedAlias(result);n++) result=base+'-'+n;
   return result;
 }
 function updateSuggestion() {
@@ -119,6 +151,7 @@ function refreshButtons() {
 }
 
 function showInvitation(target) {
+  resetFormPreview();
   index = target;
   const invite = invitations[index];
   editor.elements.inviter.value = invite?.inviter ?? '';
@@ -132,9 +165,10 @@ function showInvitation(target) {
   refreshPresets();
   els.event_date.required=els.event_time.required=!invite;
   els.public_slug.value=invite?.public_slug??'';
-  els.public_slug.readOnly=!!(invite?.main||invite?.public_slug);
+  const legacyAlias=inviteBackend.legacyAlias(invite);
+  els.public_slug.readOnly=!!(invite?.main||invite?.public_slug||legacyAlias);
   els.public_slug.required=!invite;
-  document.getElementById('slug-label').hidden=!!invite?.main;
+  document.getElementById('slug-label').hidden=!!(invite?.main||legacyAlias&&!invite?.public_slug);
   document.getElementById('submit-invite').textContent=invite?'Salvar alterações':'Criar convite';
   suggestedSlug='';
   document.getElementById('position').textContent = invite
@@ -148,10 +182,9 @@ function showInvitation(target) {
   renderInvitationList();
   if (invite) {
     const url = new URL('/convite-comunidade/', location.origin);
-    if (!invite.main) {
-      if(invite.public_slug) url.pathname='/convite-comunidade/c/'+invite.public_slug;
-      else url.searchParams.set('convite',invite.slug);
-    }
+    const shareAlias=invite.public_slug||legacyAlias;
+    if(shareAlias)url.pathname='/convite-comunidade/c/'+shareAlias;
+    else if(!invite.main)url.searchParams.set('convite',invite.slug);
     shareUrl.value = url.href;
     document.getElementById('open-invite').href = url.href;
   }
@@ -219,6 +252,7 @@ document.getElementById('copy-link').addEventListener('click', async () => {
 });
 
 function showLoggedOut(message=''){
+  resetFormPreview();
   token=undefined;allInvitations=[];invitations=[];activeFilter=dayFilter.value='all';
   filterPanel.hidden=workspace.hidden=editor.hidden=navigation.hidden=share.hidden=true;
   editor.reset();inviteList.replaceChildren();login.hidden=false;login.elements.password.value='';
@@ -280,6 +314,7 @@ editor.addEventListener('submit', async event => {
   if(!current?.main && ((!current&&!public_slug)||(public_slug&&!inviteBackend.validAlias(public_slug)))) {
     statusMessage.textContent='Escolha um endereço com letras minúsculas, números e hífens.';return;
   }
+  if(public_slug&&public_slug!==current?.public_slug&&inviteBackend.reservedAlias(public_slug)){statusMessage.textContent='Esse endereço já pertence a outro convite.';return;}
   if (!inviter || buttonUrl.protocol !== 'https:' || buttonUrl.username || buttonUrl.password) {
     statusMessage.textContent = 'Informe um nome e um link público que comece com https://.';
     return;

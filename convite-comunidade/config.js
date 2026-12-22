@@ -26,6 +26,14 @@ const inviteBackend = (() => {
   const fields = 'id,slug,inviter,button_url,public_slug,event_date,event_time';
   const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const alias=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  // Stable names for the four pre-existing invitations; the identifiers and
+  // original URLs remain unchanged. New links use their persisted public_slug.
+  const legacyAliases=Object.freeze({
+    'guilherme-campara-quinta-19h':null,
+    'ana-pascual-quinta-19h':'5e9f09f9-bc7c-4f40-a8e4-9789a3844180',
+    'guilherme-campara-terca-19h':'56ac6f83-929d-4292-8377-b1070146df42',
+    'ana-pascual-terca-19h':'5aaa95be-8680-41de-a72d-4023d750368d'
+  });
   function formatEvent(date,time) {
     if (!date || !time) return '';
     const day=new Date(date+'T12:00:00Z');
@@ -37,6 +45,12 @@ const inviteBackend = (() => {
 
   return {
     formatEvent,
+    reservedAlias(value){return Object.prototype.hasOwnProperty.call(legacyAliases,value);},
+    legacyAlias(invite){
+      if(!invite)return '';
+      const id=invite.main?null:invite.slug;
+      return Object.keys(legacyAliases).find(key=>legacyAliases[key]===id)||'';
+    },
     async verifyAdmin(token){
       const isAdmin=await request('/rest/v1/rpc/fx_is_admin',{method:'POST',token,body:'{}'});
       if(isAdmin!==true){const error=new Error('Esta conta não tem acesso ao painel.');error.status=403;throw error;}
@@ -50,6 +64,7 @@ const inviteBackend = (() => {
     validAlias(value) {return typeof value==='string' && value.length>=3 && value.length<=80 && alias.test(value) && !uuid.test(value);},
     async read(slug) {
       if (slug!==null && (typeof slug!=='string' || (!uuid.test(slug) && !this.validAlias(slug)))) return undefined;
+      if(this.reservedAlias(slug))slug=legacyAliases[slug];
       try {
         return (await request('/rest/v1/rpc/community_invite_public_v2', {
           method:'POST',body:JSON.stringify({invite_key:slug})
