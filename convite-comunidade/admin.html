@@ -32,10 +32,12 @@
   <section id="workspace" class="workspace" hidden aria-label="Gerenciar convites">
     <aside class="panel sidebar">
       <span class="sr-only" id="invite-count">0</span>
-      <button id="new-invite" type="button" class="secondary">+ Adicionar convite</button>
-      <label id="filter-panel" hidden>Dia do encontro
-        <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select>
-      </label>
+      <div class="sidebar-toolbar">
+        <label id="filter-panel" hidden><span class="sr-only">Dia do encontro</span>
+          <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select>
+        </label>
+        <button id="new-invite" type="button" class="secondary" aria-label="Adicionar convite" title="Adicionar convite"><span aria-hidden="true">+</span> Novo</button>
+      </div>
       <div id="invite-list" class="invite-list" aria-label="Convites disponíveis"></div>
       <nav id="navigation" aria-label="Navegação de convites" hidden>
         <button id="previous" type="button" class="icon-button" aria-label="Convite anterior">‹</button>

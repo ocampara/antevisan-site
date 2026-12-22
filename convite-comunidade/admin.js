@@ -125,15 +125,30 @@ function renderInvitationList(){
   document.getElementById('invite-count').textContent=String(invitations.length);
   inviteList.replaceChildren();
   if(!invitations.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nenhum convite neste dia.';inviteList.append(empty);return;}
-  const dayNames=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const dayNames=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const groups=new Map();
   invitations.forEach((invite,i)=>{
-    const card=document.createElement('button');card.type='button';card.className='invite-card';
-    card.setAttribute('aria-current',String(i===index));card.disabled=busy;
-    const name=document.createElement('strong');name.textContent=invite.inviter;
-    const date=document.createElement('small');const day=invitationDay(invite);
-    date.textContent=inviteBackend.formatEvent(invite.event_date,invite.event_time)?.replace('Encontro online · ','')||(day==='unknown'?'Sem data definida':dayNames[Number(day)]+' · 19h · padrão');
-    card.append(name,date);card.addEventListener('click',()=>goTo(i));inviteList.append(card);
+    const day=invitationDay(invite);
+    if(!groups.has(day))groups.set(day,[]);
+    groups.get(day).push([invite,i]);
   });
+  for(const [day,entries] of groups){
+    const group=document.createElement('div');group.className='invite-group';
+    if(activeFilter==='all'){
+      const heading=document.createElement('div');heading.className='invite-group-heading';
+      heading.textContent=day==='unknown'?'Sem dia definido':dayNames[Number(day)];
+      group.append(heading);
+    }
+    for(const [invite,i] of entries){
+      const card=document.createElement('button');card.type='button';card.className='invite-card';
+      card.setAttribute('aria-current',String(i===index));card.disabled=busy;
+      const name=document.createElement('strong');name.textContent=invite.inviter;
+      const date=document.createElement('small');
+      date.textContent=inviteBackend.formatEvent(invite.event_date,invite.event_time)?.replace(/^Encontro online · [^,]+, /,'')||(day==='unknown'?'Sem data definida':'19h · padrão');
+      card.append(name,date);card.addEventListener('click',()=>goTo(i));group.append(card);
+    }
+    inviteList.append(group);
+  }
 }
 function updateDraftBadge(){draftBadge.hidden=!hasUnsavedChanges();}
 editor.addEventListener('input',updateDraftBadge);

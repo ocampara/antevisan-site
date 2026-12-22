@@ -147,6 +147,8 @@ with sync_playwright() as p:
     page.locator('#login button').click()
     page.locator('#editor').wait_for(state='visible')
     assert page.locator('.invite-card').count()==2
+    assert page.locator('.invite-group-heading').count()==2
+    assert page.locator('.invite-card[aria-current=true]').count()==1
     assert not page.locator('#navigation').is_visible()
     assert not page.locator('#date-note').is_visible()
     assert page.locator('.share-area').evaluate('(el)=>getComputedStyle(el).marginTop===getComputedStyle(el).paddingTop')
