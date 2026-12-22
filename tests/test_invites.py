@@ -93,6 +93,7 @@ with sync_playwright() as p:
         page.goto(base+route)
         page.locator('#inviter-container').wait_for(state='visible')
         assert page.locator('#inviter').text_content()=='Ana Clara'
+        assert page.locator('link[rel=icon]').get_attribute('href')=='/convite-comunidade/favicon-selo.png'
         assert page.locator('meta[property="og:title"]').get_attribute('content')=='Seu convite | +Novos da Mesa Club'
         assert page.locator('meta[property="og:image"]').get_attribute('content').endswith('/preview-convite.jpg')
     page.goto(base+'/convite-comunidade/c/ana-pascual-terca-19h')
@@ -114,6 +115,7 @@ with sync_playwright() as p:
     page.locator('#login').wait_for(state='visible')
     assert not page.locator('.topbar').is_visible()
     assert page.locator('#login h1').count()==1
+    assert page.locator('link[rel=icon]').get_attribute('href')=='/convite-comunidade/favicon-selo.png'
     assert page.locator('.login-seal').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('.login-seal').bounding_box()['y']<100
     assert page.locator('#login .remember').evaluate('(el)=>getComputedStyle(el).display')=='flex'

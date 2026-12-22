@@ -1,3 +1,10 @@
+// The public invitation (including personalized paths) and admin share the seal.
+if(typeof document!=='undefined'&&document.head&&!document.head.querySelector('link[rel~="icon"]')){
+  const favicon=document.createElement('link');
+  favicon.rel='icon';favicon.type='image/png';favicon.sizes='64x64';
+  favicon.href='/convite-comunidade/favicon-selo.png';
+  document.head.appendChild(favicon);
+}
 const inviteBackend = (() => {
   const origin = 'https://arsdoxmbwtsjplkewyid.supabase.co';
   const key = 'sb_publishable_1f0SAt3RHKVhJhD2er3rDA_-hk5NuC1';
