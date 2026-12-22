@@ -149,6 +149,12 @@ with sync_playwright() as p:
     assert page.locator('.invite-card').count()==2
     assert page.locator('.invite-group-heading').count()==2
     assert page.locator('.invite-card[aria-current=true]').count()==1
+    assert page.evaluate("() => {document.querySelectorAll('.invite-card')[1].click();return !!document.querySelector('.invite-selection-flight')}")
+    page.locator('.invite-selection-flight').wait_for(state='detached')
+    assert page.locator('[name=inviter]').input_value()=='Ana Clara'
+    assert page.evaluate("() => {document.querySelectorAll('.invite-card')[0].click();return !!document.querySelector('.invite-selection-flight')}")
+    page.locator('.invite-selection-flight').wait_for(state='detached')
+    assert page.locator('[name=inviter]').input_value()=='Guilherme Campara'
     page.locator('button[data-day="2"]').click()
     assert page.locator('.invite-card').count()==1
     assert page.locator('[name=inviter]').input_value()=='Ana Clara'
@@ -197,7 +203,8 @@ with sync_playwright() as p:
     page.locator('[name=event_time]').fill('20:15')
     assert page.locator('[name=public_slug]').input_value()=='joao-da-silva-quinta-20h15'
     page.locator('#submit-invite').click()
-    page.get_by_text("Convite criado.",exact=False).wait_for()
+    page.locator("#save-toast").wait_for(state="visible")
+    assert page.locator("#save-toast").text_content()=="Criado"
     url=page.locator('#share-url').input_value()
     assert url.endswith('/convite-comunidade/c/joao-da-silva-quinta-20h15')
     assert page.locator('[name=public_slug]').get_attribute('readonly') is not None
@@ -211,7 +218,10 @@ with sync_playwright() as p:
     assert page.locator('[name=event_time]').input_value()=='18:45'
     assert page.locator('[name=event_date]').input_value()=='2027-01-12'
     page.locator('#submit-invite').click()
-    page.get_by_text("Convite atualizado.",exact=True).wait_for()
+    page.locator("#save-toast").wait_for(state="visible")
+    assert page.locator("#save-toast").text_content()=="Atualizado"
+    assert page.locator("#status").text_content()==""
+    page.locator("#save-toast").wait_for(state="hidden",timeout=6000)
     assert page.locator('#share-url').input_value()==url
     page.locator('#sign-out').click()
     page.locator('#login').wait_for(state='visible')

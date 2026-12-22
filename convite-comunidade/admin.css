@@ -216,3 +216,17 @@ html,body{max-width:100%;overflow-x:clip}
  .invite-list{gap:30px;max-height:290px}
  .filter-strip button,.sidebar-toolbar .filter-strip select{min-height:40px;font-size:12px}
 }
+
+/* A confirmation within the current card and a directional selection highlight. */
+.edit-panel{position:relative}
+.save-toast{position:absolute;top:14px;right:16px;z-index:2;padding:5px 10px;border:1px solid #80947170;border-radius:4px;background:#e6ead9;color:#405937;font-size:11px;font-weight:500;line-height:1.2;pointer-events:none;animation:save-toast-life 3.2s ease both}
+.save-toast::before{content:"✓";margin-right:5px}
+@keyframes save-toast-life{0%{opacity:0;transform:translateY(-4px)}8%,86%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}
+.invite-list{position:relative}
+.invite-card,.invite-group-heading{position:relative;z-index:1}
+.invite-selection-flight{position:absolute;z-index:0;pointer-events:none;background:#fff9ebd9;border:1px solid #b8a77f;border-radius:3px}
+.invite-selection-flight::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:1px;background:#9d8350}
+.invite-card[aria-current=true]{animation:none}
+.invite-list.selection-moving .invite-card[aria-current=true]{background:transparent;border-color:transparent;transition:none}
+.invite-list.selection-moving .invite-card[aria-current=true]::before{opacity:0}
+@media(prefers-reduced-motion:reduce){.save-toast{animation:none}}

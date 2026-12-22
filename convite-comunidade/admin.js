@@ -5,6 +5,16 @@ const workspace=document.getElementById('workspace');
 const inviteList=document.getElementById('invite-list');
 const draftBadge=document.getElementById('draft-badge');
 const statusMessage = document.getElementById('status');
+const saveToast=document.getElementById('save-toast');
+let saveToastTimer;
+function clearSaveToast(){
+  if(saveToastTimer&&typeof clearTimeout==='function')clearTimeout(saveToastTimer);
+  saveToast.hidden=true;saveToast.textContent='';
+}
+function showSaveToast(message){
+  clearSaveToast();saveToast.textContent=message;saveToast.hidden=false;
+  if(typeof setTimeout==='function')saveToastTimer=setTimeout(clearSaveToast,3200);
+}
 const share = document.getElementById('share');
 const shareUrl = document.getElementById('share-url');
 const previous = document.getElementById('previous');
@@ -134,7 +144,10 @@ els.inviter.addEventListener('input',updateSuggestion);
 els.event_date.addEventListener('input',touchDate);
 els.event_time.addEventListener('input',touchDate);
 
-function renderInvitationList(){
+function renderInvitationList(animateSelection=false){
+  const source=animateSelection&&(inviteList.querySelector('.invite-selection-flight')||inviteList.querySelector('.invite-card[aria-current="true"]'));
+  const origin=source&&typeof source.getBoundingClientRect==='function'?source.getBoundingClientRect():null;
+  if(inviteList.classList)inviteList.classList.remove('selection-moving');
   updateFilterTabs();
   document.getElementById('invite-count').textContent=String(invitations.length);
   inviteList.replaceChildren();
@@ -163,6 +176,26 @@ function renderInvitationList(){
     }
     inviteList.append(group);
   }
+  if(origin&&inviteList.classList&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const target=inviteList.querySelector('.invite-card[aria-current="true"]');
+    if(target&&typeof target.getBoundingClientRect==='function'){
+      const end=target.getBoundingClientRect(),list=inviteList.getBoundingClientRect();
+      const delta=origin.top-end.top;
+      if(Math.abs(delta)>1){
+        const highlight=document.createElement('div');highlight.className='invite-selection-flight';
+        highlight.setAttribute('aria-hidden','true');
+        highlight.style.top=(end.top-list.top+inviteList.scrollTop)+'px';
+        highlight.style.left=(end.left-list.left+inviteList.scrollLeft)+'px';
+        highlight.style.width=end.width+'px';highlight.style.height=end.height+'px';
+        inviteList.prepend(highlight);
+        if(typeof highlight.animate==='function'){
+          inviteList.classList.add('selection-moving');
+          const motion=highlight.animate([{transform:'translateY('+delta+'px)',height:origin.height+'px'},{transform:'translateY(0)',height:end.height+'px'}],{duration:290,easing:'cubic-bezier(.22,.72,.21,1)'});
+          motion.finished.then(()=>{if(highlight.isConnected){highlight.remove();inviteList.classList.remove('selection-moving');}}).catch(()=>{if(highlight.isConnected){highlight.remove();inviteList.classList.remove('selection-moving');}});
+        }else highlight.remove();
+      }
+    }
+  }
 }
 function updateDraftBadge(){draftBadge.hidden=!hasUnsavedChanges();}
 editor.addEventListener('input',updateDraftBadge);
@@ -179,8 +212,8 @@ function refreshButtons() {
   for(const card of inviteList.querySelectorAll('button'))card.disabled=busy;
 }
 
-function showInvitation(target) {
-  resetFormPreview();
+function showInvitation(target,animateSelection=false) {
+  clearSaveToast();resetFormPreview();
   index = target;
   const invite = invitations[index];
   editor.elements.inviter.value = invite?.inviter ?? '';
@@ -208,7 +241,7 @@ function showInvitation(target) {
   document.getElementById('editing-title').textContent=invite?invite.inviter:'Novo convite';
   document.getElementById('editing-subtitle').textContent=invite?'Edite os dados sem alterar o endereço já divulgado.':'Preencha os dados para criar o link de uma pessoa.';
   draftBadge.hidden=true;
-  renderInvitationList();
+  renderInvitationList(animateSelection);
   if (invite) {
     const url = new URL('/convite-comunidade/', location.origin);
     const shareAlias=invite.public_slug||legacyAlias;
@@ -236,7 +269,7 @@ function goTo(target) {
     statusMessage.textContent = 'Salve as alterações antes de trocar de convite.';
     return;
   }
-  showInvitation(target);
+  showInvitation(target,true);
 }
 
 dayFilter.addEventListener('change',()=>{
@@ -281,7 +314,7 @@ document.getElementById('copy-link').addEventListener('click', async () => {
 });
 
 function showLoggedOut(message=''){
-  resetFormPreview();
+  clearSaveToast();resetFormPreview();
   token=undefined;allInvitations=[];invitations=[];activeFilter=dayFilter.value='all';
   filterPanel.hidden=workspace.hidden=editor.hidden=navigation.hidden=share.hidden=true;
   editor.reset();inviteList.replaceChildren();login.hidden=false;login.elements.password.value='';
@@ -350,7 +383,7 @@ editor.addEventListener('submit', async event => {
   }
   busy = true;
   refreshButtons();
-  statusMessage.textContent = 'Salvando…';
+  statusMessage.textContent = '';
   try {
     const values={inviter,button_url:buttonUrl.href,event_date,event_time};
     if(!current?.main) values.public_slug=current?.public_slug??public_slug;
@@ -363,7 +396,7 @@ editor.addEventListener('submit', async event => {
     }
     invitations=visibleInvitations();
     showInvitation(invitations.findIndex(x=>matchInvite(x,saved)));
-    statusMessage.textContent = current ? 'Convite atualizado.' : 'Convite criado. O link já pode ser compartilhado.';
+    showSaveToast(current?'Atualizado':'Criado');
   } catch (error) {
     if(error.status===401||error.status===403){inviteAdminSession.forget();showLoggedOut('Sua sessão expirou. Entre novamente.');}
     else statusMessage.textContent = error.message;
