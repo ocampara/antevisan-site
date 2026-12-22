@@ -18,6 +18,7 @@ button{background:#28231b;color:#fff8e9;cursor:pointer}button:disabled{opacity:.
 a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:transparent}
 #navigation{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;margin-bottom:14px}
 #new-invite{grid-column:1/-1;background:transparent;color:#28231b}
+#slug-label small{color:#725729;font-size:12px}
 #share{margin:16px 0;display:grid;gap:8px}
 </style>
 <script defer src="/convite-comunidade/config.js"></script>
@@ -25,7 +26,7 @@ a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:tr
 </head>
 <body>
 <main>
-<h1>Editar convite</h1>
+<h1>Convites da comunidade</h1>
 <form id="login">
 <label>E-mail <input name="email" type="email" required autocomplete="username"></label>
 <label>Senha <input name="password" type="password" required autocomplete="current-password"></label>
@@ -35,12 +36,15 @@ a{color:#725729} #status{min-height:1.5em} #sign-out{color:#28231b;background:tr
 <button id="previous" type="button" aria-label="Convite anterior">‹</button>
 <span id="position" aria-live="polite"></span>
 <button id="next" type="button" aria-label="Próximo convite">›</button>
-<button id="new-invite" type="button">+ Novo convite</button>
+<button id="new-invite" type="button">+ Adicionar pessoa / convite</button>
 </nav>
 <form id="editor" hidden>
 <label>Nome de quem convida <input name="inviter" maxlength="65" required></label>
 <label>Link do botão <input name="button_url" type="url" maxlength="2048" placeholder="https://" required></label>
-<button>Salvar alterações</button>
+<label>Data do encontro <input name="event_date" type="date"></label>
+<label>Horário (Brasília) <input name="event_time" type="time"></label>
+<label id="slug-label">Endereço personalizado <input name="public_slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ana-clara-terca"><small>O endereço fica fixo após salvar; o link anterior continua válido.</small></label>
+<button id="submit-invite">Salvar alterações</button>
 <button id="sign-out" type="button">Sair</button>
 </form>
 <div id="share" hidden>

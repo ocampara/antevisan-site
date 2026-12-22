@@ -49,6 +49,10 @@
       "destination": "/convite-comunidade/admin.html"
     },
     {
+      "source": "/convite-comunidade/c/:slug",
+      "destination": "/convite-comunidade/index.html"
+    },
+    {
       "source": "/forms-colaborador",
       "destination": "https://antevisan-forms.vercel.app/"
     },

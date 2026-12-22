@@ -13,6 +13,24 @@ let invitations = [];
 let index = 0;
 let busy = false;
 let touchStart;
+let suggestedSlug='';
+const els=editor.elements;
+function proposeAlias() {
+  const name=els.inviter.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
+  if(!name) return '';
+  const weekday=els.event_date.value ? ['domingo','segunda','terca','quarta','quinta','sexta','sabado'][new Date(els.event_date.value+'T12:00:00Z').getUTCDay()] : 'convite';
+  let result=name+'-'+weekday;
+  const used=new Set(invitations.map(x=>x.public_slug));
+  for(let n=2;used.has(result);n++) result=name+'-'+weekday+'-'+n;
+  return result;
+}
+function updateSuggestion() {
+  if (els.public_slug.readOnly || (els.public_slug.value && els.public_slug.value!==suggestedSlug)) return;
+  suggestedSlug=proposeAlias();
+  els.public_slug.value=suggestedSlug;
+}
+els.inviter.addEventListener('input',updateSuggestion);
+els.event_date.addEventListener('input',updateSuggestion);
 
 function refreshButtons() {
   previous.disabled = busy || index === 0;
@@ -27,13 +45,25 @@ function showInvitation(target) {
   const invite = invitations[index];
   editor.elements.inviter.value = invite?.inviter ?? '';
   editor.elements.button_url.value = invite?.button_url ?? '';
+  els.event_date.value=invite?.event_date??'';
+  els.event_time.value=(invite?.event_time??'').slice(0,5);
+  els.event_date.required=els.event_time.required=!invite;
+  els.public_slug.value=invite?.public_slug??'';
+  els.public_slug.readOnly=!!(invite?.main||invite?.public_slug);
+  els.public_slug.required=!invite;
+  document.getElementById('slug-label').hidden=!!invite?.main;
+  document.getElementById('submit-invite').textContent=invite?'Salvar alterações':'Criar convite';
+  suggestedSlug='';
   document.getElementById('position').textContent = invite
-    ? (invite.id === 1 ? 'Principal' : 'Convite ' + (index + 1)) + ' · ' + (index + 1) + ' de ' + invitations.length
+    ? (invite.main ? 'Principal' : 'Convite ' + (index + 1)) + ' · ' + (index + 1) + ' de ' + invitations.length
     : 'Novo convite';
   share.hidden = !invite;
   if (invite) {
     const url = new URL('/convite-comunidade/', location.origin);
-    if (invite.id !== 1) url.searchParams.set('convite', invite.slug);
+    if (!invite.main) {
+      if(invite.public_slug) url.pathname='/convite-comunidade/c/'+invite.public_slug;
+      else url.searchParams.set('convite',invite.slug);
+    }
     shareUrl.value = url.href;
     document.getElementById('open-invite').href = url.href;
   }
@@ -45,7 +75,10 @@ function goTo(target) {
   if (busy || target === index || target < 0 || target > invitations.length) return;
   const current = invitations[index];
   const changed = editor.elements.inviter.value !== (current?.inviter ?? '')
-    || editor.elements.button_url.value !== (current?.button_url ?? '');
+    || editor.elements.button_url.value !== (current?.button_url ?? '')
+    || els.event_date.value!==(current?.event_date??'')
+    || els.event_time.value!==(current?.event_time??'').slice(0,5)
+    || els.public_slug.value!==(current?.public_slug??'');
   if (changed) {
     statusMessage.textContent = 'Salve as alterações antes de trocar de convite.';
     return;
@@ -107,7 +140,18 @@ editor.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy) return;
   const inviter = editor.elements.inviter.value.trim();
-  const buttonUrl = new URL(editor.elements.button_url.value);
+  let buttonUrl;
+  try {buttonUrl = new URL(editor.elements.button_url.value);} catch {statusMessage.textContent='Informe um link público válido.';return;}
+  const current=invitations[index];
+  const event_date=els.event_date.value||null;
+  const event_time=els.event_time.value||null;
+  const public_slug=els.public_slug.value.trim()||null;
+  if(((!current||public_slug)&&(!event_date||!event_time))||!!event_date!==!!event_time) {
+    statusMessage.textContent='Preencha data e horário juntos.';return;
+  }
+  if(!current?.main && ((!current&&!public_slug)||(public_slug&&!inviteBackend.validAlias(public_slug)))) {
+    statusMessage.textContent='Escolha um endereço com letras minúsculas, números e hífens.';return;
+  }
   if (!inviter || buttonUrl.protocol !== 'https:' || buttonUrl.username || buttonUrl.password) {
     statusMessage.textContent = 'Informe um nome e um link público que comece com https://.';
     return;
@@ -116,11 +160,12 @@ editor.addEventListener('submit', async event => {
   refreshButtons();
   statusMessage.textContent = 'Salvando…';
   try {
-    const id = invitations[index]?.id;
-    const saved = await inviteBackend.save(token, id, {inviter, button_url: buttonUrl.href});
+    const values={inviter,button_url:buttonUrl.href,event_date,event_time};
+    if(!current?.main) values.public_slug=current?.public_slug??public_slug;
+    const saved=await inviteBackend.save(token,current,values);
     invitations[index] = saved;
     showInvitation(index);
-    statusMessage.textContent = id ? 'Convite atualizado.' : 'Convite criado. O link já pode ser compartilhado.';
+    statusMessage.textContent = current ? 'Convite atualizado.' : 'Convite criado. O link já pode ser compartilhado.';
   } catch (error) {
     statusMessage.textContent = error.message;
   } finally {
