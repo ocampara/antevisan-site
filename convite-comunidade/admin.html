@@ -33,10 +33,16 @@
     <aside class="panel sidebar">
       <span class="sr-only" id="invite-count">0</span>
       <div class="sidebar-toolbar">
-        <label id="filter-panel" hidden><span class="sr-only">Dia do encontro</span>
-          <select id="day-filter"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select>
-        </label>
-        <button id="new-invite" type="button" class="secondary" aria-label="Adicionar convite" title="Adicionar convite"><span aria-hidden="true">+</span> Novo</button>
+        <button id="new-invite" type="button" class="secondary" aria-label="Adicionar convite" title="Adicionar convite"><span aria-hidden="true">+</span> Novo convite</button>
+        <div id="filter-panel" hidden class="filter-strip" role="group" aria-label="Filtrar por dia do encontro">
+          <label class="sr-only">Dia do encontro
+            <select id="day-filter" tabindex="-1"><option value="all">Todos os dias</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia definido</option></select>
+          </label>
+          <button type="button" data-day="all" aria-pressed="true">Todos</button>
+          <button type="button" data-day="2" aria-pressed="false">Terça</button>
+          <button type="button" data-day="4" aria-pressed="false">Quinta</button>
+          <select id="other-day-filter" aria-label="Outros dias do encontro"><option value="">Mais</option><option value="1">Segunda</option><option value="3">Quarta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="unknown">Sem dia</option></select>
+        </div>
       </div>
       <div id="invite-list" class="invite-list" aria-label="Convites disponíveis"></div>
       <nav id="navigation" aria-label="Navegação de convites" hidden>

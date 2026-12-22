@@ -149,6 +149,14 @@ with sync_playwright() as p:
     assert page.locator('.invite-card').count()==2
     assert page.locator('.invite-group-heading').count()==2
     assert page.locator('.invite-card[aria-current=true]').count()==1
+    page.locator('button[data-day="2"]').click()
+    assert page.locator('.invite-card').count()==1
+    assert page.locator('[name=inviter]').input_value()=='Ana Clara'
+    page.locator('button[data-day="all"]').click()
+    assert page.locator('.invite-card').count()==2
+    page.locator('.invite-card').first.hover()
+    assert page.locator('#invite-list').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not page.locator('#navigation').is_visible()
     assert not page.locator('#date-note').is_visible()
     assert page.locator('.share-area').evaluate('(el)=>getComputedStyle(el).marginTop===getComputedStyle(el).paddingTop')
@@ -167,6 +175,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         page.screenshot(path='/tmp/invite-admin-desktop.png',full_page=True)
         page.set_viewport_size({'width':390,'height':844})
+        assert page.locator('#invite-list').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
         page.screenshot(path='/tmp/invite-admin-mobile.png',full_page=True)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.set_viewport_size({'width':1440,'height':1000})

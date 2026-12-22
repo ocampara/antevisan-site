@@ -17,6 +17,19 @@ let invitations = [];
 let activeFilter='all';
 const dayFilter=document.getElementById('day-filter');
 const filterPanel=document.getElementById('filter-panel');
+const otherDayFilter=document.getElementById('other-day-filter');
+const dayTabs=[...filterPanel.querySelectorAll('button[data-day]')];
+function updateFilterTabs(){
+  for(const tab of dayTabs)tab.setAttribute('aria-pressed',String(tab.dataset.day===activeFilter));
+  otherDayFilter.value=['all','2','4'].includes(activeFilter)?'':activeFilter;
+}
+function applyFilter(value){
+  dayFilter.value=value;
+  dayFilter.dispatchEvent(new Event('change'));
+  updateFilterTabs();
+}
+for(const tab of dayTabs)tab.addEventListener('click',()=>applyFilter(tab.dataset.day));
+otherDayFilter.addEventListener('change',()=>applyFilter(otherDayFilter.value||'all'));
 const legacyTuesday=new Set(['56ac6f83-929d-4292-8377-b1070146df42','5aaa95be-8680-41de-a72d-4023d750368d']);
 const legacyThursday=new Set(['5e9f09f9-bc7c-4f40-a8e4-9789a3844180']);
 function invitationDay(invite){
@@ -122,6 +135,7 @@ els.event_date.addEventListener('input',touchDate);
 els.event_time.addEventListener('input',touchDate);
 
 function renderInvitationList(){
+  updateFilterTabs();
   document.getElementById('invite-count').textContent=String(invitations.length);
   inviteList.replaceChildren();
   if(!invitations.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nenhum convite neste dia.';inviteList.append(empty);return;}
@@ -157,7 +171,7 @@ function refreshButtons() {
   next.disabled = busy || index >= invitations.length - 1;
   newInvite.disabled = busy || index === invitations.length;
   signOut.disabled = busy;
-  dayFilter.disabled=busy;
+  dayFilter.disabled=busy;otherDayFilter.disabled=busy;for(const tab of dayTabs)tab.disabled=busy;
   tuesdayPreset.disabled=thursdayPreset.disabled=busy;
   const submit=document.getElementById('submit-invite');
   submit.disabled=busy;

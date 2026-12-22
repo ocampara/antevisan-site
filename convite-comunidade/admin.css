@@ -193,3 +193,26 @@ body:has(#workspace[hidden]) .app{position:relative;padding-top:128px}
  @keyframes invite-select{from{background:#fff9eb50}to{background:#fff9ebd9}}
 }
 @media(max-width:680px){.sidebar{gap:15px}.invite-list{max-height:238px;gap:15px}.invite-card{padding:10px 12px}.invite-group-heading{padding-bottom:3px}}
+
+/* Compact direct filters, generous group breaks, no horizontal movement. */
+html,body{max-width:100%;overflow-x:clip}
+.sidebar,.sidebar-toolbar,.filter-strip,.invite-list,.invite-group{min-width:0;max-width:100%}
+.sidebar-toolbar{grid-template-columns:minmax(0,1fr);gap:12px}
+.sidebar-toolbar #new-invite{width:100%;justify-content:center;min-height:44px}
+.filter-strip{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1fr);gap:3px;align-items:center;border-bottom:1px solid #b8a77f66;padding-bottom:9px}
+.filter-strip[hidden]{display:none!important}
+.filter-strip button,.sidebar-toolbar .filter-strip select{width:100%;min-width:0;min-height:34px;border:1px solid transparent;background:transparent;border-radius:2px;color:#645743;font-size:11px;padding:7px 2px;text-align:center}
+.filter-strip button[aria-pressed=true]{border-color:#b8a77f;background:#fff9ebc2;color:#28231b}
+.filter-strip button:hover:not(:disabled),.sidebar-toolbar .filter-strip select:hover:not(:disabled){background:#fff9eb80}
+.sidebar-toolbar .filter-strip select{padding:4px 2px;text-overflow:ellipsis}
+.invite-list{gap:34px;overflow-x:hidden;overflow-y:auto;padding:0 1px 2px}
+.invite-group{min-width:0;max-width:100%}
+.invite-card{max-width:100%;min-width:0}
+.invite-card:focus-visible{outline-offset:-2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .invite-card:hover:not(:disabled){transform:none;background:#fff9eb8c}
+}
+@media(max-width:680px){
+ .invite-list{gap:30px;max-height:290px}
+ .filter-strip button,.sidebar-toolbar .filter-strip select{min-height:40px;font-size:12px}
+}
