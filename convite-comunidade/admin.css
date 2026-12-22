@@ -95,3 +95,9 @@ body:has(#workspace[hidden]) :is(.topbar,.page-heading){display:none}
 .login-card .primary:hover:not(:disabled){background:#393124;color:#fff5df}
 body:has(#workspace[hidden]) :focus-visible{outline:2px solid #8e6930;outline-offset:4px}
 body:has(#workspace[hidden]) .status{position:static;width:min(100%,320px);margin-top:18px;color:#645743;background:transparent;border:0;padding:0;font-size:12px}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .login-card .primary{transition:background .18s ease,transform .22s cubic-bezier(.22,.72,.21,1),opacity .15s ease}
+ .login-card .primary:hover:not(:disabled){transform:scale(.975)}
+ .login-card .primary:active:not(:disabled){transform:scale(.96)}
+}

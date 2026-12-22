@@ -225,7 +225,7 @@ async function openAdmin(accessToken,remembered){
 login.addEventListener('submit', async event => {
   event.preventDefault();
   const button=event.submitter;
-  button.disabled=true;statusMessage.textContent='Entrando…';
+  button.disabled=true;button.textContent='Entrando…';button.setAttribute('aria-busy','true');statusMessage.textContent='';
   try {
     const remember=login.elements.remember.checked;
     const session=await inviteAdminSession.signIn(login.elements.email.value.trim(),login.elements.password.value,remember);
@@ -235,7 +235,7 @@ login.addEventListener('submit', async event => {
   }catch(error){
     token=undefined;statusMessage.textContent=error.message;
   }finally{
-    login.elements.password.value='';button.disabled=false;
+    login.elements.password.value='';button.disabled=false;button.textContent='Entrar';button.removeAttribute('aria-busy');
   }
 });
 async function restoreAdmin(){

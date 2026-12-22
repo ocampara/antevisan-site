@@ -45,6 +45,8 @@ def backend(route):
     elif path.endswith('/community_invite_by_slug'):
         value=[r for r in rows if r['slug']==req.post_data_json['invite_slug']]
     elif path.endswith('/auth/v1/token'):
+        if shared.get('hold_login'):
+            shared['pending_login']=route;return
         if 'grant_type=refresh_token' in req.url: shared['refreshes']+=1
         value=auth_session()
     elif path.endswith('/auth/v1/user'): value=USER
@@ -117,7 +119,15 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':1440,'height':1000})
     page.locator('[name=email]').fill('admin@example.org')
     page.locator('[name=password]').fill('test')
+    shared['hold_login']=True
     page.locator('#login button').click()
+    assert page.locator('#login button').text_content()=='Entrando…'
+    assert page.locator('#login button').is_disabled()
+    assert page.locator('#status').text_content()==''
+    page.wait_for_timeout(250)
+    assert 'pending_login' in shared
+    shared['hold_login']=False
+    backend(shared.pop('pending_login'))
     page.locator('#editor').wait_for(state='visible')
     assert page.evaluate("localStorage.getItem('plusnm:invite-admin:session:v1')") is None
     page.reload()
