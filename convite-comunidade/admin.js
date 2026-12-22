@@ -9,7 +9,21 @@ const next = document.getElementById('next');
 const newInvite = document.getElementById('new-invite');
 const signOut = document.getElementById('sign-out');
 let token;
+let allInvitations = [];
 let invitations = [];
+let activeFilter='all';
+const dayFilter=document.getElementById('day-filter');
+const filterPanel=document.getElementById('filter-panel');
+const legacyTuesday=new Set(['56ac6f83-929d-4292-8377-b1070146df42','5aaa95be-8680-41de-a72d-4023d750368d']);
+const legacyThursday=new Set(['5e9f09f9-bc7c-4f40-a8e4-9789a3844180']);
+function invitationDay(invite){
+  if(invite.event_date){const d=new Date(invite.event_date+'T12:00:00Z');if(Number.isFinite(d.getTime()))return String(d.getUTCDay());}
+  if(invite.main||legacyThursday.has(invite.slug))return '4';
+  if(legacyTuesday.has(invite.slug))return '2';
+  return 'unknown';
+}
+function visibleInvitations(){return activeFilter==='all'?[...allInvitations]:allInvitations.filter(x=>invitationDay(x)===activeFilter);}
+function matchInvite(a,b){return a&&b&&a.id===b.id&&a.main===b.main;}
 let index = 0;
 let busy = false;
 let touchStart;
@@ -20,7 +34,7 @@ function proposeAlias() {
   if(!name) return '';
   const weekday=els.event_date.value ? ['domingo','segunda','terca','quarta','quinta','sexta','sabado'][new Date(els.event_date.value+'T12:00:00Z').getUTCDay()] : 'convite';
   let result=name+'-'+weekday;
-  const used=new Set(invitations.map(x=>x.public_slug));
+  const used=new Set(allInvitations.map(x=>x.public_slug));
   for(let n=2;used.has(result);n++) result=name+'-'+weekday+'-'+n;
   return result;
 }
@@ -37,6 +51,7 @@ function refreshButtons() {
   next.disabled = busy || index >= invitations.length - 1;
   newInvite.disabled = busy || index === invitations.length;
   signOut.disabled = busy;
+  dayFilter.disabled=busy;
   editor.querySelector('button[type="submit"], button:not([type])').disabled = busy;
 }
 
@@ -71,20 +86,34 @@ function showInvitation(target) {
   refreshButtons();
 }
 
-function goTo(target) {
-  if (busy || target === index || target < 0 || target > invitations.length) return;
+function hasUnsavedChanges(){
   const current = invitations[index];
-  const changed = editor.elements.inviter.value !== (current?.inviter ?? '')
+  return editor.elements.inviter.value !== (current?.inviter ?? '')
     || editor.elements.button_url.value !== (current?.button_url ?? '')
     || els.event_date.value!==(current?.event_date??'')
     || els.event_time.value!==(current?.event_time??'').slice(0,5)
     || els.public_slug.value!==(current?.public_slug??'');
-  if (changed) {
+  }
+function goTo(target) {
+  if (busy || target === index || target < 0 || target > invitations.length) return;
+  if (hasUnsavedChanges()) {
     statusMessage.textContent = 'Salve as alterações antes de trocar de convite.';
     return;
   }
   showInvitation(target);
 }
+
+dayFilter.addEventListener('change',()=>{
+  if(busy||hasUnsavedChanges()){
+    dayFilter.value=activeFilter;
+    statusMessage.textContent='Salve as alterações antes de trocar o dia.';
+    return;
+  }
+  activeFilter=dayFilter.value;
+  invitations=visibleInvitations();
+  showInvitation(0);
+  if(!invitations.length)statusMessage.textContent='Nenhum convite neste dia. Você pode criar um novo.';
+});
 
 previous.addEventListener('click', () => goTo(index - 1));
 next.addEventListener('click', () => goTo(index + 1));
@@ -121,10 +150,12 @@ login.addEventListener('submit', async event => {
   statusMessage.textContent = 'Entrando…';
   try {
     token = await inviteBackend.signIn(login.elements.email.value.trim(), login.elements.password.value);
-    invitations = await inviteBackend.list(token);
+    allInvitations = await inviteBackend.list(token);
+    activeFilter=dayFilter.value='all';
+    invitations=visibleInvitations();
     if (!invitations.length) throw new Error('O convite principal ainda não foi configurado.');
     login.hidden = true;
-    navigation.hidden = editor.hidden = false;
+    navigation.hidden = editor.hidden = filterPanel.hidden = false;
     showInvitation(0);
     editor.elements.inviter.focus();
   } catch (error) {
@@ -163,8 +194,13 @@ editor.addEventListener('submit', async event => {
     const values={inviter,button_url:buttonUrl.href,event_date,event_time};
     if(!current?.main) values.public_slug=current?.public_slug??public_slug;
     const saved=await inviteBackend.save(token,current,values);
-    invitations[index] = saved;
-    showInvitation(index);
+    const allIndex=allInvitations.findIndex(x=>matchInvite(x,saved));
+    if(allIndex<0)allInvitations.push(saved);else allInvitations[allIndex]=saved;
+    if(activeFilter!=='all' && invitationDay(saved)!==activeFilter) {
+      activeFilter=dayFilter.value=invitationDay(saved);
+    }
+    invitations=visibleInvitations();
+    showInvitation(invitations.findIndex(x=>matchInvite(x,saved)));
     statusMessage.textContent = current ? 'Convite atualizado.' : 'Convite criado. O link já pode ser compartilhado.';
   } catch (error) {
     statusMessage.textContent = error.message;
@@ -176,7 +212,10 @@ editor.addEventListener('submit', async event => {
 
 signOut.addEventListener('click', () => {
   token = undefined;
+  allInvitations = [];
   invitations = [];
+  activeFilter=dayFilter.value='all';
+  filterPanel.hidden=true;
   editor.reset();
   editor.hidden = navigation.hidden = share.hidden = true;
   login.hidden = false;
