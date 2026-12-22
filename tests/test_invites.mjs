@@ -18,13 +18,13 @@ function el(init={}) {
   const handlers={};return {textContent:'',value:'',hidden:false,disabled:false,readOnly:false,handlers,
     addEventListener:(name,cb)=>handlers[name]=cb,
     removeEventListener(){},setAttribute(){},removeAttribute(){},focus(){},
-    querySelector:()=>({disabled:false}),classList:{add(){},remove(){}},...init};
+    querySelector:()=>({disabled:false}),querySelectorAll:()=>[],replaceChildren(){},append(){},classList:{add(){},remove(){}},...init};
 }
 const pause=()=>new Promise(r=>setImmediate(r));
 function setup(url,fetcher,els) {
   const loc=new URL(url);
   const ctx=vm.createContext({URL,URLSearchParams,Intl,Date,fetch:fetcher,console,
-    document:{getElementById:id=>els[id]??(els[id]=el())},location:loc,matchMedia:()=>({matches:true}),
+    document:{getElementById:id=>els[id]??(els[id]=el()),createElement:()=>el()},location:loc,matchMedia:()=>({matches:true}),
     setTimeout,clearTimeout,navigator:{clipboard:{writeText:async()=>{}}}});
   vm.runInContext(config,ctx);
   return ctx;
@@ -59,7 +59,7 @@ const {els:legacy}=await publicTest('/convite-comunidade/?convite='+uuid,respons
 assert.equal(legacy['event-label'].textContent,'Encontro online · Terça-feira, às 19h');
 
 const els={editor:el({elements:Object.fromEntries(['inviter','button_url','event_date','event_time','public_slug'].map(x=>[x,el()]))}),
-  login:el({elements:{email:el({value:'admin@example.org'}),password:el({value:'fake'})}})};
+  login:el({elements:{email:el({value:'admin@example.org'}),password:el({value:'fake'}),remember:el({checked:false})}})};
 let rows=[{id:2,slug:uuid,public_slug:'ana-clara-terca',...valid}],savedRequests=[];
 const baseRow={id:1,inviter:'Guilherme Campara',button_url:'https://example.com/main',event_date:null,event_time:null};
 const ctx=setup('https://www.antevisan.com.br/convite-comunidade/admin',(url,opts)=>{
@@ -80,7 +80,7 @@ const ctx=setup('https://www.antevisan.com.br/convite-comunidade/admin',(url,opt
   }
   throw Error('Unexpected '+url);
 },els);
-vm.runInContext(admin,ctx);
+vm.runInContext('const inviteAdminSession={signIn:async()=>({token:"test",remembered:false}),accessToken:async()=>"test",onInvalidated(){},hasSaved:()=>false};',ctx);vm.runInContext(admin,ctx);
 await els.login.handlers.submit({preventDefault(){},submitter:el()});
 els['new-invite'].handlers.click();
 const f=els.editor.elements;

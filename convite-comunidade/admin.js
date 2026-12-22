@@ -1,6 +1,9 @@
 const login = document.getElementById('login');
 const editor = document.getElementById('editor');
 const navigation = document.getElementById('navigation');
+const workspace=document.getElementById('workspace');
+const inviteList=document.getElementById('invite-list');
+const draftBadge=document.getElementById('draft-badge');
 const statusMessage = document.getElementById('status');
 const share = document.getElementById('share');
 const shareUrl = document.getElementById('share-url');
@@ -47,7 +50,7 @@ function refreshPresets(){
   thursdayPreset.setAttribute('aria-pressed',String(day===4&&els.event_time.value==='19:00'));
 }
 function touchDate(){
-  dateTouched=true;dateNote.hidden=true;updateSuggestion();refreshPresets();
+  dateTouched=true;dateNote.hidden=true;updateSuggestion();refreshPresets();updateDraftBadge();
 }
 function choosePreset(day){
   if(busy)return;
@@ -74,6 +77,22 @@ els.inviter.addEventListener('input',updateSuggestion);
 els.event_date.addEventListener('input',touchDate);
 els.event_time.addEventListener('input',touchDate);
 
+function renderInvitationList(){
+  document.getElementById('invite-count').textContent=String(invitations.length);
+  inviteList.replaceChildren();
+  if(!invitations.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nenhum convite neste dia.';inviteList.append(empty);return;}
+  const dayNames=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  invitations.forEach((invite,i)=>{
+    const card=document.createElement('button');card.type='button';card.className='invite-card';
+    card.setAttribute('aria-current',String(i===index));card.disabled=busy;
+    const name=document.createElement('strong');name.textContent=invite.inviter;
+    const date=document.createElement('small');const day=invitationDay(invite);
+    date.textContent=inviteBackend.formatEvent(invite.event_date,invite.event_time)?.replace('Encontro online · ','')||(day==='unknown'?'Sem data definida':dayNames[Number(day)]+' · 19h · padrão');
+    card.append(name,date);card.addEventListener('click',()=>goTo(i));inviteList.append(card);
+  });
+}
+function updateDraftBadge(){draftBadge.hidden=!hasUnsavedChanges();}
+editor.addEventListener('input',updateDraftBadge);
 function refreshButtons() {
   previous.disabled = busy || index === 0;
   next.disabled = busy || index >= invitations.length - 1;
@@ -81,7 +100,10 @@ function refreshButtons() {
   signOut.disabled = busy;
   dayFilter.disabled=busy;
   tuesdayPreset.disabled=thursdayPreset.disabled=busy;
-  editor.querySelector('button[type="submit"], button:not([type])').disabled = busy;
+  const submit=document.getElementById('submit-invite');
+  submit.disabled=busy;
+  submit.textContent=busy?'Salvando…':invitations[index]?'Salvar alterações':'Criar convite';
+  for(const card of inviteList.querySelectorAll('button'))card.disabled=busy;
 }
 
 function showInvitation(target) {
@@ -107,6 +129,11 @@ function showInvitation(target) {
     ? (invite.main ? 'Principal' : 'Convite ' + (index + 1)) + ' · ' + (index + 1) + ' de ' + invitations.length
     : 'Novo convite';
   share.hidden = !invite;
+  document.getElementById('share-empty').hidden=!!invite;
+  document.getElementById('editing-title').textContent=invite?invite.inviter:'Novo convite';
+  document.getElementById('editing-subtitle').textContent=invite?'Edite os dados sem alterar o endereço já divulgado.':'Preencha os dados para criar o link de uma pessoa.';
+  draftBadge.hidden=true;
+  renderInvitationList();
   if (invite) {
     const url = new URL('/convite-comunidade/', location.origin);
     if (!invite.main) {
@@ -172,36 +199,56 @@ document.getElementById('copy-link').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(shareUrl.value);
     statusMessage.textContent = 'Link copiado.';
+    const button=document.getElementById('copy-link');button.textContent='Link copiado';setTimeout(()=>button.textContent='Copiar link',1600);
   } catch {
     shareUrl.select();
     statusMessage.textContent = 'Selecione e copie o link do campo acima.';
   }
 });
 
+function showLoggedOut(message=''){
+  token=undefined;allInvitations=[];invitations=[];activeFilter=dayFilter.value='all';
+  filterPanel.hidden=workspace.hidden=editor.hidden=navigation.hidden=share.hidden=true;
+  editor.reset();inviteList.replaceChildren();login.hidden=false;login.elements.password.value='';
+  statusMessage.textContent=message;
+}
+async function openAdmin(accessToken,remembered){
+  token=accessToken;
+  allInvitations=await inviteBackend.list(token);
+  activeFilter=dayFilter.value='all';invitations=visibleInvitations();
+  if(!invitations.length)throw new Error('O convite principal ainda não foi configurado.');
+  login.hidden=true;
+  workspace.hidden=navigation.hidden=editor.hidden=filterPanel.hidden=false;
+  showInvitation(0);
+  statusMessage.textContent='';
+}
 login.addEventListener('submit', async event => {
   event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true;
-  statusMessage.textContent = 'Entrando…';
+  const button=event.submitter;
+  button.disabled=true;statusMessage.textContent='Entrando…';
   try {
-    token = await inviteBackend.signIn(login.elements.email.value.trim(), login.elements.password.value);
-    allInvitations = await inviteBackend.list(token);
-    activeFilter=dayFilter.value='all';
-    invitations=visibleInvitations();
-    if (!invitations.length) throw new Error('O convite principal ainda não foi configurado.');
-    login.hidden = true;
-    navigation.hidden = editor.hidden = filterPanel.hidden = false;
-    showInvitation(0);
+    const remember=login.elements.remember.checked;
+    const session=await inviteAdminSession.signIn(login.elements.email.value.trim(),login.elements.password.value,remember);
+    await openAdmin(session.token,session.remembered);
+    if(remember&&!session.remembered)statusMessage.textContent='A sessão não pôde ser salva neste navegador; você entrou normalmente.';
     editor.elements.inviter.focus();
-  } catch (error) {
-    token = undefined;
-    statusMessage.textContent = error.message;
-  } finally {
-    login.elements.password.value = '';
-    button.disabled = false;
+  }catch(error){
+    token=undefined;statusMessage.textContent=error.message;
+  }finally{
+    login.elements.password.value='';button.disabled=false;
   }
 });
-
+async function restoreAdmin(){
+  if(!inviteAdminSession.hasSaved())return;
+  login.hidden=true;statusMessage.textContent='Restaurando sua sessão…';
+  try{
+    const session=await inviteAdminSession.restore();
+    if(!session){showLoggedOut();return;}
+    await openAdmin(session.token,session.remembered);
+  }catch(error){
+    showLoggedOut(error.status===400||error.status===401||error.status===403?'Sua sessão expirou. Entre novamente.':'Não foi possível restaurar a sessão. Tente recarregar ou entre novamente.');
+  }
+}
 editor.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy) return;
@@ -231,6 +278,7 @@ editor.addEventListener('submit', async event => {
   try {
     const values={inviter,button_url:buttonUrl.href,event_date,event_time};
     if(!current?.main) values.public_slug=current?.public_slug??public_slug;
+    token=await inviteAdminSession.accessToken();
     const saved=await inviteBackend.save(token,current,values);
     const allIndex=allInvitations.findIndex(x=>matchInvite(x,saved));
     if(allIndex<0)allInvitations.push(saved);else allInvitations[allIndex]=saved;
@@ -241,22 +289,20 @@ editor.addEventListener('submit', async event => {
     showInvitation(invitations.findIndex(x=>matchInvite(x,saved)));
     statusMessage.textContent = current ? 'Convite atualizado.' : 'Convite criado. O link já pode ser compartilhado.';
   } catch (error) {
-    statusMessage.textContent = error.message;
+    if(error.status===401||error.status===403){inviteAdminSession.forget();showLoggedOut('Sua sessão expirou. Entre novamente.');}
+    else statusMessage.textContent = error.message;
   } finally {
     busy = false;
     refreshButtons();
   }
 });
 
-signOut.addEventListener('click', () => {
-  token = undefined;
-  allInvitations = [];
-  invitations = [];
-  activeFilter=dayFilter.value='all';
-  filterPanel.hidden=true;
-  editor.reset();
-  editor.hidden = navigation.hidden = share.hidden = true;
-  login.hidden = false;
-  statusMessage.textContent = '';
+signOut.addEventListener('click',async()=>{
+  const revoke=inviteAdminSession.signOut();
+  showLoggedOut('Sessão encerrada neste navegador.');
+  const submit=login.querySelector('button[type="submit"]');submit.disabled=true;
+  try{await revoke;}catch{statusMessage.textContent='Você saiu deste navegador. A revogação remota não pôde ser confirmada.';}finally{submit.disabled=false;}
   login.elements.email.focus();
 });
+inviteAdminSession.onInvalidated(()=>showLoggedOut('Sessão encerrada ou alterada. Entre novamente.'));
+restoreAdmin();
