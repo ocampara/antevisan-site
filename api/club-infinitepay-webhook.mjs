@@ -1,0 +1,2 @@
+import {headers,verifyPayment} from '../lib/club-checkout.mjs';
+export default async function(req,res){headers(res);if(req.method!=='POST'){res.statusCode=405;return res.end()}try{const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};const ok=await verifyPayment(body);res.statusCode=ok?200:400;return res.end(ok?'ok':'not verified')}catch{res.statusCode=503;return res.end('not verified')}}

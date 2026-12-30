@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/checkout-:price-:code",
+      "destination": "/api/club-checkout?price=:price&code=:code"
+    },
+    {
       "source": "/system-crm/api/google",
       "destination": "https://antevisan-system.vercel.app/api/google-preview"
     },
@@ -352,6 +356,23 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/checkout-(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
         }
       ]
     }
