@@ -181,3 +181,66 @@ if(erroServidor) estado('falha',erroServidor);
 
 const detalhes = [...document.querySelectorAll('details[name=checkout-info]')];
 for (const item of detalhes) item.addEventListener('toggle', () => { if(item.open) for (const outro of detalhes) if(outro !== item) outro.open = false; });
+
+// Formatação progressiva preservando a posição de edição.
+const telefoneCampo = document.getElementById('telefone');
+function mascaraTelefone(v) {
+  if (/^\s*\+(?!55)/.test(v)) return v;
+  let d = digitos(v);
+  if (/^\s*\+55/.test(v) || (d.length >= 12 && d.startsWith('55'))) d=d.slice(2);
+  if (!d) return '';
+  if (d.length > 11) return v;
+  if (d.length <= 2) return '('+d;
+  let num=d.slice(2), corte=num[0]==='9'?5:4;
+  return '('+d.slice(0,2)+') '+num.slice(0,corte)+(num.length>corte?'-'+num.slice(corte):'');
+}
+telefoneCampo.addEventListener('beforeinput',e=>{
+  if(e.inputType!=='deleteContentBackward' || telefoneCampo.selectionStart!==telefoneCampo.selectionEnd)return;
+  let pos=telefoneCampo.selectionStart,v=telefoneCampo.value;
+  if(pos>0 && /[() -]/.test(v[pos-1])){
+    let j=pos-1;while(j>=0&&!/\d/.test(v[j]))j--;
+    if(j>=0){e.preventDefault();telefoneCampo.value=v.slice(0,j)+v.slice(pos);telefoneCampo.setSelectionRange(j,j);telefoneCampo.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+});
+telefoneCampo.addEventListener('input',()=>{
+  let valor=telefoneCampo.value,pos=telefoneCampo.selectionStart??valor.length;
+  let n=digitos(valor.slice(0,pos)).length,novo=mascaraTelefone(valor);
+  if(novo===valor)return;
+  telefoneCampo.value=novo;
+  if(pos===valor.length){telefoneCampo.setSelectionRange(novo.length,novo.length);return;}
+  let i=0,count=0;while(i<novo.length&&count<n){if(/\d/.test(novo[i]))count++;i++;}
+  telefoneCampo.setSelectionRange(i,i);
+});
+// Sugestão opcional, sem alterar automaticamente o endereço escolhido.
+const emailCampo=document.getElementById('email');
+const emailSugestao=document.getElementById('email-suggestion');
+function sugestaoGmail(v){
+  const m=v.trim().match(/^([^\s@]+)(?:@([^\s@]*))?$/);
+  if(!m)return '';
+  const dominio=(m[2]||'').toLowerCase();
+  return 'gmail.com'.startsWith(dominio)&&dominio!=='gmail.com'?m[1]+'@gmail.com':'';
+}
+function mostrarSugestao(){
+  const sugestao=sugestaoGmail(emailCampo.value);
+  emailSugestao.hidden=!sugestao;
+}
+emailCampo.addEventListener('input',mostrarSugestao);
+emailCampo.addEventListener('focus',mostrarSugestao);
+emailCampo.addEventListener('blur',e=>{if(e.relatedTarget!==emailSugestao)emailSugestao.hidden=true;});
+emailCampo.addEventListener('keydown',e=>{if(e.key==='Escape')emailSugestao.hidden=true;});
+emailSugestao.addEventListener('mousedown',e=>e.preventDefault());
+emailSugestao.addEventListener('click',()=>{
+  const sugestao=sugestaoGmail(emailCampo.value);
+  if(sugestao){emailCampo.value=sugestao;emailCampo.focus();emailCampo.dispatchEvent(new Event('input',{bubbles:true}));}
+  emailSugestao.hidden=true;
+});
+emailSugestao.addEventListener('blur',()=>{if(document.activeElement!==emailCampo)emailSugestao.hidden=true;});
+
+// Prefixo único e automático; campo vazio continua opcional.
+const instagramCampo=document.getElementById('instagram');
+instagramCampo.addEventListener('input',()=>{
+  const valor=instagramCampo.value,pos=instagramCampo.selectionStart??valor.length;
+  const semArroba=valor.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/@/g,'');
+  const novo=semArroba?'@'+semArroba:'';
+  if(novo!==valor){instagramCampo.value=novo;const caret=pos===valor.length?novo.length:Math.min(novo.length,Math.max(1,pos+novo.length-valor.length));instagramCampo.setSelectionRange(caret,caret);}
+});
