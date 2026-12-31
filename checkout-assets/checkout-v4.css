@@ -113,3 +113,5 @@ footer a{color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .consent{display:flex;align-items:flex-start;gap:9px;margin:15px 0 0;font-size:13px;line-height:1.5;color:var(--apoio)} .consent input{accent-color:var(--ouro);margin-top:3px;} .consent + .erro:empty{min-height:0;padding:0}
+
+.access-term{text-align:center;color:var(--apoio);font-size:13px;margin:-12px 0 24px;line-height:1.4}
