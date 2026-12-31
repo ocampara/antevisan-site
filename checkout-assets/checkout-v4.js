@@ -1,9 +1,14 @@
 
 const lerBloco = id => { try { return JSON.parse(document.getElementById(id).textContent); } catch { return null; } };
 const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const arteDoClube = document.getElementById('banner').innerHTML;
+const arteDoClube = document.getElementById('banner-fallback').innerHTML;
+const bannerInicial = document.getElementById('banner');
+const imagemInicial = bannerInicial.querySelector('img');
+const mostrarArteReserva = () => { bannerInicial.innerHTML = arteDoClube; };
+imagemInicial.addEventListener('error', mostrarArteReserva, {once:true});
+if (imagemInicial.complete && !imagemInicial.naturalWidth) mostrarArteReserva();
 let textoBotao = 'Continuar para pagamento';
-let arteAtual = '|';
+let arteAtual = imagemInicial.getAttribute('src') + '|' + bannerInicial.querySelector('source')?.getAttribute('srcset');
 
 // Monta a tela. "previa" mostra também valores ainda não liberados (só o editor usa).
 function montar(global, ticket, previa = false) {
@@ -173,3 +178,6 @@ addEventListener('pageshow', e => { if (e.persisted) estado('pronto'); });
 const erroServidor=aviso.textContent;
 montar(lerBloco('config-global'), lerBloco('config-ticket'));
 if(erroServidor) estado('falha',erroServidor);
+
+const detalhes = [...document.querySelectorAll('details[name=checkout-info]')];
+for (const item of detalhes) item.addEventListener('toggle', () => { if(item.open) for (const outro of detalhes) if(outro !== item) outro.open = false; });

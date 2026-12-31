@@ -37,7 +37,7 @@ h1,h2,p{margin:0;padding:0}
 .arte .mesa + .mesa{left:auto;right:0}
 .arte .nome{left:50%;top:calc(14% + var(--pos)*.56%);width:min(57vw,920px);transform:translate(-50%,-50%)}
 @media (max-width:639px){
-  .banner{--alt:var(--alt-cel,220px);--pos:var(--pos-cel,50);--zoom:var(--zoom-cel,100)}
+  .banner{--alt:var(--alt-cel,140px);--pos:var(--pos-cel,50);--zoom:var(--zoom-cel,100)}
   .arte .mesa{top:auto;bottom:-9vw;height:34vw;transform:none}
   .arte .nome{top:calc(12% + var(--pos)*.46%);width:86vw}
 }
