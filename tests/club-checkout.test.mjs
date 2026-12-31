@@ -39,3 +39,6 @@ test('all offers reuse the invitation seal favicon',()=>{for(const price of ALLO
 test('first paint uses approved banner and grouped details',()=>{const h=checkoutPage({price:397,code:'test-code'},{preview:true});assert.match(h,/<h1 class="banner" id="banner"><picture>/);assert.ok(h.includes('fetchpriority="high"'));assert.equal((h.match(/name="checkout-info"/g)||[]).length,2);});
 
 test('email completion does not submit the checkout',()=>{const h=checkoutPage({price:397,code:'test-code'},{preview:true});assert.ok(h.includes('id="email-suggestion" type="button" hidden'));});
+
+import {headers} from '../lib/club-checkout.mjs';
+test('browser POST retains same-origin Origin and cross-origin URLs remain private',()=>{const h=checkoutPage({price:397,code:'test'},{preview:true});assert.ok(h.includes('name="referrer" content="same-origin"'));const head={};headers({setHeader(k,v){head[k]=v}});assert.equal(head['Referrer-Policy'],'same-origin');assert.ok(head['Content-Security-Policy'].includes("form-action 'self' https://checkout.infinitepay.io https://checkout.infinitepay.com.br;"));assert.ok(head['Content-Security-Policy'].includes("frame-ancestors 'none'"));});
