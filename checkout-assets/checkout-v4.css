@@ -105,13 +105,23 @@ button[aria-disabled=true]{opacity:.6;cursor:progress}
 .aviso:empty{display:none}
 .aviso.falha{color:var(--erro)}
 
-footer{max-width:528px;margin:24px auto 0;font-size:14px;text-align:center;text-wrap:balance;color:var(--apoio)}
+footer{max-width:528px;margin:24px auto 0;font-size:14px;text-align:center;text-wrap:balance;color:var(--apoio);opacity:.82}
 footer a{color:inherit}
 
 @media (max-width:420px){.painel{padding:20px 16px}}
 @media (forced-colors:active){.opcao:has(:checked){outline:3px solid Highlight}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.consent{display:flex;align-items:flex-start;gap:9px;margin:15px 0 0;font-size:13px;line-height:1.5;color:var(--apoio)} .consent input{accent-color:var(--ouro);margin-top:3px;} .consent + .erro:empty{min-height:0;padding:0}
 
 .access-term{text-align:center;color:var(--apoio);font-size:13px;margin:-12px 0 24px;line-height:1.4}
+
+/* Rolagem discreta, com trilho transparente e apenas o indicador. */
+html{scrollbar-width:thin;scrollbar-color:#48484d transparent}
+html::-webkit-scrollbar{width:6px;height:6px}
+html::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb{background:#48484d;border-radius:999px}
+html::-webkit-scrollbar-thumb:hover{background:#616167}
+.privacy-info{max-width:528px;margin:8px auto 0;text-align:center;color:#85858b;font-size:12px;line-height:1.5}
+.privacy-info summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.privacy-info summary::-webkit-details-marker{display:none}
+.privacy-info p{margin:8px auto 0;max-width:440px}

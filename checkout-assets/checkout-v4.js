@@ -140,9 +140,6 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   if (ocupado) return;
   const invalidos = campos.filter(c => !validar(c));
-  const consent = form.elements.consent;
-  document.getElementById('consent-erro').textContent = consent.checked ? '' : 'Confirme para continuar.';
-  if (!consent.checked) invalidos.push(consent);
   if (invalidos.length) { estado('pronto'); invalidos[0].focus(); return; }
 
   estado('gerando');
@@ -176,4 +173,3 @@ addEventListener('pageshow', e => { if (e.persisted) estado('pronto'); });
 const erroServidor=aviso.textContent;
 montar(lerBloco('config-global'), lerBloco('config-ticket'));
 if(erroServidor) estado('falha',erroServidor);
-form.elements.consent.addEventListener('change',()=>{if(form.elements.consent.checked) document.getElementById('consent-erro').textContent='';});
